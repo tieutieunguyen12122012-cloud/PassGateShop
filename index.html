@@ -231,6 +231,7 @@
           Nạp thẻ <span id="admin-topup-badge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white">0</span>
         </button>
         <button type="button" id="admin-tab-products" onclick="window.app.switchAdminTab('products')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Sản phẩm &amp; Game</button>
+        <button type="button" id="admin-tab-users" onclick="window.app.switchAdminTab('users')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Tài khoản</button>
         <button type="button" id="admin-tab-db" onclick="window.app.switchAdminTab('db')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Database &amp; Backup</button>
       </div>
 
@@ -274,6 +275,14 @@
         </form>
 
         <div id="admin-products-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div id="admin-panel-users" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="font-bold text-base">Tất cả tài khoản</h3>
+          <input id="admin-user-search" type="text" oninput="window.app.renderAdminUsers()" placeholder="Tìm theo tên, email, SĐT..." class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-sm" />
+        </div>
+        <div id="admin-users-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
       <div id="admin-panel-db" class="hidden space-y-5">
@@ -347,6 +356,24 @@
           <span id="order-total-price" class="text-lg font-extrabold text-emerald-400">0đ</span>
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm">Đặt hàng &amp; trừ số dư</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="balance-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Điều chỉnh số dư</h3>
+        <button type="button" onclick="window.app.closeModal('balance-modal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="window.app.handleAdjustBalance(event)" class="space-y-3">
+        <input id="bal-target-user" type="hidden" />
+        <div class="text-sm text-slate-300">Tài khoản: <span id="bal-target-label" class="font-bold text-white"></span></div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Số tiền thay đổi (nhập số âm để trừ, ví dụ: 50000 hoặc -20000)</label>
+          <input id="bal-delta-input" type="number" step="1000" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">Lưu số dư</button>
       </form>
     </div>
   </div>
