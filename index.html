@@ -70,6 +70,9 @@
           Đơn đã đặt
           <span id="customer-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-[10px] font-bold flex items-center justify-center text-white">!</span>
         </button>
+        <button type="button" onclick="window.app.switchView('account')" id="nav-account" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">
+          Tài khoản
+        </button>
         <button type="button" onclick="window.app.switchView('admin')" id="nav-admin" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-400 hover:bg-slate-800 items-center gap-1.5 transition">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
           <span>Quản trị</span>
@@ -188,18 +191,107 @@
       </form>
 
       <div class="space-y-3">
-        <h3 class="font-bold text-base">Lịch sử nạp thẻ của bạn</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-base">Lịch sử nạp thẻ của bạn</h3>
+          <button type="button" onclick="window.app.clearFinishedTopups()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">
+            Xóa thẻ đã xử lý
+          </button>
+        </div>
         <div id="customer-topups-list" class="space-y-2.5"></div>
       </div>
     </section>
 
     <!-- CUSTOMER ORDERS VIEW -->
     <section id="view-orders" class="hidden space-y-4">
-      <div>
-        <h2 class="text-xl sm:text-2xl font-bold">Đơn đã đặt</h2>
-        <p class="text-slate-400 text-xs sm:text-sm mt-0.5">Chỉ hiển thị đơn hàng thuộc tài khoản của bạn.</p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold">Đơn đã đặt</h2>
+          <p class="text-slate-400 text-xs sm:text-sm mt-0.5">Chỉ hiển thị đơn hàng thuộc tài khoản của bạn.</p>
+        </div>
+        <button type="button" onclick="window.app.clearFinishedOrders()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-200 border border-slate-700 transition">
+          Xóa đơn đã xử lý
+        </button>
       </div>
       <div id="customer-orders-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ACCOUNT VIEW (TÀI KHOẢN CỦA BẠN) -->
+    <section id="view-account" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold">Tài khoản của bạn</h2>
+          <p id="acc-subtitle" class="text-slate-400 text-xs sm:text-sm mt-0.5">Quản lý email, số điện thoại, mật khẩu và lịch sử.</p>
+        </div>
+        <div class="text-right">
+          <div class="text-[11px] text-slate-400">Số dư</div>
+          <div id="acc-balance" class="text-lg font-extrabold text-emerald-400">0đ</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Contact info form -->
+        <form onsubmit="window.app.handleUpdateProfile(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <h3 class="font-bold text-base">Thông tin liên hệ</h3>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Tên tài khoản</label>
+            <input id="acc-username" disabled type="text" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-sm text-slate-400" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Email</label>
+            <input id="acc-email" type="email" placeholder="VD: ban@example.com" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Số điện thoại</label>
+            <input id="acc-phone" type="tel" placeholder="VD: 0912345678" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold transition">
+            Lưu thông tin
+          </button>
+        </form>
+
+        <!-- Change password form -->
+        <form onsubmit="window.app.handleChangePassword(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
+          <h3 class="font-bold text-base">Đổi mật khẩu</h3>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Mật khẩu hiện tại *</label>
+            <input id="acc-old-pass" required type="password" placeholder="Nhập mật khẩu hiện tại" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Mật khẩu mới *</label>
+            <input id="acc-new-pass" required minlength="4" type="password" placeholder="Tối thiểu 4 ký tự" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Nhập lại mật khẩu mới *</label>
+            <input id="acc-confirm-pass" required minlength="4" type="password" placeholder="Nhập lại mật khẩu mới" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold transition">
+            Cập nhật mật khẩu
+          </button>
+        </form>
+      </div>
+
+      <!-- History summary -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-base">Lịch sử đơn hàng</h3>
+            <button type="button" onclick="window.app.clearFinishedOrders()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">
+              Xóa đã xử lý
+            </button>
+          </div>
+          <div id="acc-orders-history" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-base">Lịch sử nạp thẻ</h3>
+            <button type="button" onclick="window.app.clearFinishedTopups()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">
+              Xóa đã xử lý
+            </button>
+          </div>
+          <div id="acc-topups-history" class="space-y-2.5"></div>
+        </div>
+      </div>
     </section>
 
     <!-- ADMIN VIEW -->
@@ -239,11 +331,21 @@
             <div id="stat-revenue" class="text-2xl font-extrabold text-emerald-400 mt-1">0đ</div>
           </div>
         </div>
+        <div class="flex justify-end">
+          <button type="button" onclick="window.app.clearFinishedOrders()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">
+            Xóa đơn đã xử lý
+          </button>
+        </div>
         <div id="admin-orders-list" class="space-y-3"></div>
       </div>
 
       <!-- Admin Tab: Top-ups -->
       <div id="admin-panel-topups" class="hidden space-y-3">
+        <div class="flex justify-end">
+          <button type="button" onclick="window.app.clearFinishedTopups()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700">
+            Xóa thẻ đã xử lý
+          </button>
+        </div>
         <div id="admin-topups-list" class="space-y-3"></div>
       </div>
 
@@ -751,7 +853,7 @@
       const legacyUsers = readLegacyArray(LEGACY_KEYS.users);
       const mergedUsers = mergeById(Array.isArray(existingUsers) ? existingUsers : [], legacyUsers, 'username')
         .filter((u) => u && u.username && u.username !== OWNER_USER);
-      usersList = [{ username: OWNER_USER, password: OWNER_PASS, role: 'admin', balance: 0 }, ...mergedUsers];
+      usersList = [{ username: OWNER_USER, password: OWNER_PASS, role: 'admin', balance: 0, email: '', phone: '' }, ...mergedUsers];
       writeLocal(KEYS.users, usersList);
 
       const existingProducts = readLocal(KEYS.products, []);
@@ -774,17 +876,21 @@
       writeLocal(KEYS.notifications, notificationsList);
     }
 
+    function getUserRecord(username) {
+      return usersList.find((x) => x.username === username) || null;
+    }
+
     function getUserBalance(username) {
-      const u = usersList.find((x) => x.username === username);
-      return Math.max(0, Number(u?.balance || 0));
+      return Math.max(0, Number(getUserRecord(username)?.balance || 0));
     }
 
     function updateBalanceUI() {
       const s = getSession();
+      const bal = s && s.role === 'customer' ? fmtPrice(getUserBalance(s.username)) : '0đ';
       const balEl = document.getElementById('topup-balance-display');
-      if (balEl) {
-        balEl.textContent = s && s.role === 'customer' ? fmtPrice(getUserBalance(s.username)) : '0đ';
-      }
+      const accBal = document.getElementById('acc-balance');
+      if (balEl) balEl.textContent = bal;
+      if (accBal) accBal.textContent = bal;
     }
 
     async function initFirebase() {
@@ -844,6 +950,7 @@
             writeLocal(KEYS.orders, ordersList);
             updateBadges();
             if (currentView === 'orders') renderCustomerOrders();
+            if (currentView === 'account') renderAccountView();
             if (currentView === 'admin') renderAdminOrders();
             updateDbCounts();
           }, (err) => updateDbStatusUI(false, `Lỗi orders: ${err.message}`))
@@ -856,6 +963,7 @@
             writeLocal(KEYS.topups, topupsList);
             updateBadges();
             if (currentView === 'topup') renderCustomerTopups();
+            if (currentView === 'account') renderAccountView();
             if (currentView === 'admin') renderAdminTopups();
           }, (err) => updateDbStatusUI(false, `Lỗi topups: ${err.message}`))
         );
@@ -864,10 +972,19 @@
           onSnapshot(publicCol('users'), (snap) => {
             const remote = snap.docs.map((d) => d.data()).filter((u) => u && u.username);
             const customers = remote.filter((u) => u.username !== OWNER_USER);
-            usersList = [{ username: OWNER_USER, password: OWNER_PASS, role: 'admin', balance: 0 }, ...customers];
+            const ownerRemote = remote.find((u) => u.username === OWNER_USER);
+            usersList = [{
+              username: OWNER_USER,
+              password: ownerRemote?.password || OWNER_PASS,
+              role: 'admin',
+              balance: 0,
+              email: ownerRemote?.email || '',
+              phone: ownerRemote?.phone || ''
+            }, ...customers];
             writeLocal(KEYS.users, usersList);
             updateHeader();
             updateBalanceUI();
+            if (currentView === 'account') renderAccountView();
             updateDbCounts();
           }, (err) => updateDbStatusUI(false, `Lỗi users: ${err.message}`))
         );
@@ -934,7 +1051,7 @@
           showToast('Trùng tên tài khoản', 'Vui lòng chọn tên khác.', 'error');
           return;
         }
-        const newUser = { username, password, role: 'customer', balance: 0, createdAt: Date.now() };
+        const newUser = { username, password, role: 'customer', balance: 0, email: '', phone: '', createdAt: Date.now() };
         usersList.push(newUser);
         writeLocal(KEYS.users, usersList);
         if (cloudEnabled && currentAuthUser) {
@@ -943,7 +1060,9 @@
         writeLocal(KEYS.session, { username, role: 'customer' });
         showToast('Đăng ký thành công', `Chào mừng ${username}!`, 'success');
       } else {
-        const matched = (username === OWNER_USER && password === OWNER_PASS)
+        const ownerRec = getUserRecord(OWNER_USER);
+        const ownerPass = ownerRec?.password || OWNER_PASS;
+        const matched = (username === OWNER_USER && password === ownerPass)
           ? { username: OWNER_USER, role: 'admin' }
           : usersList.find((u) => u.username === username && u.password === password);
         if (!matched) {
@@ -975,11 +1094,13 @@
       const s = getSession();
       const authArea = document.getElementById('auth-area');
       const navOrders = document.getElementById('nav-orders');
+      const navAccount = document.getElementById('nav-account');
       const navAdmin = document.getElementById('nav-admin');
-      if (!authArea || !navOrders || !navAdmin) return;
+      if (!authArea || !navOrders || !navAccount || !navAdmin) return;
 
       if (!s) {
         navOrders.classList.add('hidden');
+        navAccount.classList.add('hidden');
         navAdmin.classList.add('hidden');
         navAdmin.classList.remove('flex');
         authArea.innerHTML = `
@@ -988,20 +1109,22 @@
         `;
       } else if (s.role === 'admin') {
         navOrders.classList.add('hidden');
+        navAccount.classList.remove('hidden');
         navAdmin.classList.remove('hidden');
         navAdmin.classList.add('flex');
         authArea.innerHTML = `
-          <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs sm:text-sm text-amber-300 font-semibold">${escapeHtml(s.username)}</span>
+          <button type="button" onclick="window.app.switchView('account')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs sm:text-sm text-amber-300 font-semibold">${escapeHtml(s.username)}</button>
           <button type="button" onclick="window.app.logout()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-rose-900/60 text-slate-200 transition">Thoát</button>
         `;
       } else {
         navAdmin.classList.add('hidden');
         navAdmin.classList.remove('flex');
         navOrders.classList.remove('hidden');
+        navAccount.classList.remove('hidden');
         const bal = fmtPrice(getUserBalance(s.username));
         authArea.innerHTML = `
           <span class="px-2.5 py-1 rounded-lg bg-emerald-950/80 border border-emerald-500/30 text-xs font-bold text-emerald-300">${escapeHtml(bal)}</span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs sm:text-sm text-indigo-300 font-semibold">${escapeHtml(s.username)}</span>
+          <button type="button" onclick="window.app.switchView('account')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs sm:text-sm text-indigo-300 font-semibold">${escapeHtml(s.username)}</button>
           <button type="button" onclick="window.app.logout()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-rose-900/60 text-slate-200 transition">Thoát</button>
         `;
       }
@@ -1032,40 +1155,31 @@
       const s = getSession();
       if (view === 'admin' && s?.role !== 'admin') view = 'shop';
       if (view === 'orders' && s?.role !== 'customer') view = 'shop';
+      if (view === 'account' && !s) {
+        showToast('Cần đăng nhập', 'Vui lòng đăng nhập để xem tài khoản.', 'warn');
+        openAuthModal('login');
+        return;
+      }
       currentView = view;
 
-      ['shop', 'topup', 'orders', 'admin'].forEach((v) => {
+      ['shop', 'topup', 'orders', 'account', 'admin'].forEach((v) => {
         document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== view);
       });
 
       const navShop = document.getElementById('nav-shop');
       const navTopup = document.getElementById('nav-topup');
       const navOrders = document.getElementById('nav-orders');
-      if (navShop) {
-        navShop.className = view === 'shop'
-          ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition'
-          : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition';
-      }
-      if (navTopup) {
-        navTopup.className = view === 'topup'
-          ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white transition'
-          : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-emerald-300 hover:bg-slate-800 transition';
-      }
-      if (navOrders) {
-        navOrders.className = view === 'orders'
-          ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white relative transition'
-          : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 relative transition';
-      }
+      const navAccount = document.getElementById('nav-account');
+
+      if (navShop) navShop.className = view === 'shop' ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition' : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition';
+      if (navTopup) navTopup.className = view === 'topup' ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white transition' : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-emerald-300 hover:bg-slate-800 transition';
+      if (navOrders) navOrders.className = view === 'orders' ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white relative transition' : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 relative transition';
+      if (navAccount) navAccount.className = view === 'account' ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition' : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition';
 
       if (view === 'shop') renderShop();
-      if (view === 'topup') {
-        updateBalanceUI();
-        renderCustomerTopups();
-      }
-      if (view === 'orders') {
-        renderCustomerOrders();
-        document.getElementById('customer-badge')?.classList.add('hidden');
-      }
+      if (view === 'topup') { updateBalanceUI(); renderCustomerTopups(); }
+      if (view === 'orders') { renderCustomerOrders(); document.getElementById('customer-badge')?.classList.add('hidden'); }
+      if (view === 'account') renderAccountView();
       if (view === 'admin') {
         renderAdminOrders();
         renderAdminTopups();
@@ -1088,11 +1202,210 @@
         }
       });
       if (tab === 'topups') renderAdminTopups();
-      if (tab === 'db') {
-        syncConfigTextarea();
-        updateDbCounts();
-      }
+      if (tab === 'db') { syncConfigTextarea(); updateDbCounts(); }
       try { lucide.createIcons(); } catch (e) {}
+    }
+
+    // ====== ACCOUNT (TÀI KHOẢN CỦA BẠN) ======
+    function renderAccountView() {
+      const s = getSession();
+      if (!s) return;
+      const rec = getUserRecord(s.username) || { username: s.username, email: '', phone: '', balance: 0 };
+
+      document.getElementById('acc-subtitle').textContent = `Tài khoản: ${s.username} (${s.role === 'admin' ? 'Quản trị viên' : 'Khách hàng'})`;
+      document.getElementById('acc-username').value = s.username;
+      document.getElementById('acc-email').value = rec.email || '';
+      document.getElementById('acc-phone').value = rec.phone || '';
+      updateBalanceUI();
+
+      const orders = s.role === 'admin' ? ordersList : ordersList.filter((o) => o.customer === s.username);
+      const topups = s.role === 'admin' ? topupsList : topupsList.filter((t) => t.customer === s.username);
+
+      const ordBox = document.getElementById('acc-orders-history');
+      ordBox.innerHTML = orders.length ? orders.slice(0, 10).map((o) => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">${escapeHtml(o.productName)} x${o.qty || 1} <span class="text-slate-500 font-mono">${escapeHtml(o.id)}</span></div>
+            <div class="text-[11px] text-slate-400">${fmtPrice(o.price)} &bull; ${escapeHtml(o.status)}</div>
+          </div>
+          <button type="button" onclick="window.app.deleteOrderHistory('${escapeHtml(o.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-950 text-[11px] text-rose-300">Xóa</button>
+        </div>
+      `).join('') : `<div class="text-xs text-slate-500">Chưa có đơn hàng.</div>`;
+
+      const topBox = document.getElementById('acc-topups-history');
+      topBox.innerHTML = topups.length ? topups.slice(0, 10).map((t) => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate">${escapeHtml(t.provider)} ${fmtPrice(t.amount)} <span class="text-slate-500 font-mono">${escapeHtml(t.id)}</span></div>
+            <div class="text-[11px] text-slate-400">Seri: ${escapeHtml(t.serial)} &bull; ${escapeHtml(t.status)}</div>
+          </div>
+          <button type="button" onclick="window.app.deleteTopupHistory('${escapeHtml(t.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-950 text-[11px] text-rose-300">Xóa</button>
+        </div>
+      `).join('') : `<div class="text-xs text-slate-500">Chưa có lịch sử nạp thẻ.</div>`;
+    }
+
+    async function handleUpdateProfile(e) {
+      e.preventDefault();
+      const s = getSession();
+      if (!s) return;
+      const email = document.getElementById('acc-email').value.trim();
+      const phone = document.getElementById('acc-phone').value.trim();
+
+      let rec = getUserRecord(s.username);
+      if (!rec) {
+        rec = { username: s.username, password: s.role === 'admin' ? OWNER_PASS : '', role: s.role, balance: 0 };
+        usersList.push(rec);
+      }
+      rec.email = email;
+      rec.phone = phone;
+      writeLocal(KEYS.users, usersList);
+
+      if (cloudEnabled && currentAuthUser) {
+        try {
+          await setDoc(publicDoc('users', s.username.toLowerCase()), { email, phone }, { merge: true });
+        } catch (err) {
+          showToast('Lỗi đồng bộ', err?.message || 'Đã lưu tạm trên máy.', 'warn');
+          return;
+        }
+      }
+      showToast('Đã lưu thông tin', 'Email và số điện thoại đã được cập nhật.', 'success');
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const s = getSession();
+      if (!s) return;
+      const oldPass = document.getElementById('acc-old-pass').value;
+      const newPass = document.getElementById('acc-new-pass').value;
+      const confirmPass = document.getElementById('acc-confirm-pass').value;
+
+      if (newPass !== confirmPass) {
+        showToast('Không khớp', 'Mật khẩu mới nhập lại không khớp.', 'error');
+        return;
+      }
+
+      const rec = getUserRecord(s.username);
+      const currentPass = rec?.password || (s.role === 'admin' ? OWNER_PASS : '');
+      if (oldPass !== currentPass) {
+        showToast('Sai mật khẩu', 'Mật khẩu hiện tại không đúng.', 'error');
+        return;
+      }
+
+      if (rec) {
+        rec.password = newPass;
+      } else {
+        usersList.push({ username: s.username, password: newPass, role: s.role, balance: 0, email: '', phone: '' });
+      }
+      writeLocal(KEYS.users, usersList);
+
+      if (cloudEnabled && currentAuthUser) {
+        try {
+          await setDoc(publicDoc('users', s.username.toLowerCase()), { password: newPass }, { merge: true });
+        } catch (err) {
+          showToast('Lỗi đồng bộ', err?.message || 'Đã đổi mật khẩu trên máy.', 'warn');
+          return;
+        }
+      }
+
+      e.target.reset();
+      showToast('Đổi mật khẩu thành công', 'Mật khẩu mới đã được áp dụng.', 'success');
+    }
+
+    // ====== HISTORY DELETE (ĐƠN HÀNG & NẠP THẺ) ======
+    async function deleteOrderHistory(id) {
+      const s = getSession();
+      if (!s) return;
+      const order = ordersList.find((o) => o.id === id);
+      if (!order) return;
+      if (s.role !== 'admin' && order.customer !== s.username) return;
+
+      try {
+        if (cloudEnabled && currentAuthUser) await deleteDoc(publicDoc('orders', id));
+        ordersList = ordersList.filter((o) => o.id !== id);
+        writeLocal(KEYS.orders, ordersList);
+        updateBadges();
+        renderCustomerOrders();
+        renderAdminOrders();
+        if (currentView === 'account') renderAccountView();
+        showToast('Đã xóa', `Đã xóa đơn ${id} khỏi lịch sử.`, 'info');
+      } catch (err) {
+        showToast('Lỗi xóa đơn', err?.message || 'Kiểm tra Firestore Rules.', 'error');
+      }
+    }
+
+    async function clearFinishedOrders() {
+      const s = getSession();
+      if (!s) return;
+      const targets = ordersList.filter((o) => {
+        const finished = o.status === 'Hoàn tất' || o.status === 'Đã hủy';
+        if (!finished) return false;
+        return s.role === 'admin' ? true : o.customer === s.username;
+      });
+      if (!targets.length) {
+        showToast('Không có gì để xóa', 'Chưa có đơn đã hoàn tất hoặc đã hủy.', 'info');
+        return;
+      }
+      for (const o of targets) {
+        if (cloudEnabled && currentAuthUser) {
+          try { await deleteDoc(publicDoc('orders', o.id)); } catch (e) {}
+        }
+      }
+      const ids = new Set(targets.map((o) => o.id));
+      ordersList = ordersList.filter((o) => !ids.has(o.id));
+      writeLocal(KEYS.orders, ordersList);
+      updateBadges();
+      renderCustomerOrders();
+      renderAdminOrders();
+      if (currentView === 'account') renderAccountView();
+      showToast('Đã dọn lịch sử', `Đã xóa ${targets.length} đơn đã xử lý.`, 'success');
+    }
+
+    async function deleteTopupHistory(id) {
+      const s = getSession();
+      if (!s) return;
+      const t = topupsList.find((x) => x.id === id);
+      if (!t) return;
+      if (s.role !== 'admin' && t.customer !== s.username) return;
+
+      try {
+        if (cloudEnabled && currentAuthUser) await deleteDoc(publicDoc('topups', id));
+        topupsList = topupsList.filter((x) => x.id !== id);
+        writeLocal(KEYS.topups, topupsList);
+        updateBadges();
+        renderCustomerTopups();
+        renderAdminTopups();
+        if (currentView === 'account') renderAccountView();
+        showToast('Đã xóa', `Đã xóa lịch sử thẻ ${id}.`, 'info');
+      } catch (err) {
+        showToast('Lỗi xóa thẻ', err?.message || 'Kiểm tra Firestore Rules.', 'error');
+      }
+    }
+
+    async function clearFinishedTopups() {
+      const s = getSession();
+      if (!s) return;
+      const targets = topupsList.filter((t) => {
+        const finished = t.status === 'Đã duyệt' || t.status === 'Từ chối';
+        if (!finished) return false;
+        return s.role === 'admin' ? true : t.customer === s.username;
+      });
+      if (!targets.length) {
+        showToast('Không có gì để xóa', 'Chưa có thẻ đã duyệt hoặc từ chối.', 'info');
+        return;
+      }
+      for (const t of targets) {
+        if (cloudEnabled && currentAuthUser) {
+          try { await deleteDoc(publicDoc('topups', t.id)); } catch (e) {}
+        }
+      }
+      const ids = new Set(targets.map((t) => t.id));
+      topupsList = topupsList.filter((t) => !ids.has(t.id));
+      writeLocal(KEYS.topups, topupsList);
+      updateBadges();
+      renderCustomerTopups();
+      renderAdminTopups();
+      if (currentView === 'account') renderAccountView();
+      showToast('Đã dọn lịch sử thẻ', `Đã xóa ${targets.length} thẻ đã xử lý.`, 'success');
     }
 
     // ====== TOP-UP WORKFLOW ======
@@ -1122,31 +1435,11 @@
 
       try {
         const id = 'CARD' + Date.now().toString().slice(-6);
-        const record = {
-          id,
-          customer: s.username,
-          provider,
-          amount,
-          serial,
-          pin,
-          status: 'Chờ duyệt',
-          createdAt: Date.now(),
-          createdAtLabel: new Date().toLocaleString('vi-VN')
-        };
+        const record = { id, customer: s.username, provider, amount, serial, pin, status: 'Chờ duyệt', createdAt: Date.now(), createdAtLabel: new Date().toLocaleString('vi-VN') };
+        if (cloudEnabled && currentAuthUser) await setDoc(publicDoc('topups', id), record);
+        else { topupsList.unshift(record); writeLocal(KEYS.topups, topupsList); }
 
-        if (cloudEnabled && currentAuthUser) {
-          await setDoc(publicDoc('topups', id), record);
-        } else {
-          topupsList.unshift(record);
-          writeLocal(KEYS.topups, topupsList);
-        }
-
-        await pushNotif(
-          OWNER_USER,
-          `Thẻ mới ${id}`,
-          `${s.username} gửi thẻ ${provider} ${fmtPrice(amount)} (Seri: ${serial})`
-        );
-
+        await pushNotif(OWNER_USER, `Thẻ mới ${id}`, `${s.username} gửi thẻ ${provider} ${fmtPrice(amount)} (Seri: ${serial})`);
         e.target.reset();
         playTing();
         showToast('Đã gửi thẻ', 'Admin sẽ kiểm tra thẻ trước khi cộng tiền vào tài khoản.', 'success');
@@ -1174,18 +1467,17 @@
         return;
       }
       list.innerHTML = mine.map((t) => {
-        const badge = t.status === 'Đã duyệt'
-          ? 'bg-emerald-500/20 text-emerald-300'
-          : t.status === 'Từ chối'
-            ? 'bg-rose-500/20 text-rose-300'
-            : 'bg-amber-500/20 text-amber-300';
+        const badge = t.status === 'Đã duyệt' ? 'bg-emerald-500/20 text-emerald-300' : t.status === 'Từ chối' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300';
         return `
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div class="font-bold text-sm text-slate-100">${escapeHtml(t.provider)} &bull; ${fmtPrice(t.amount)} <span class="text-slate-500 font-mono font-normal">${escapeHtml(t.id)}</span></div>
               <div class="text-xs text-slate-400 mt-0.5">Seri: ${escapeHtml(t.serial)} &bull; ${escapeHtml(t.createdAtLabel || '')}</div>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badge}">${escapeHtml(t.status)}</span>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badge}">${escapeHtml(t.status)}</span>
+              ${t.status !== 'Chờ duyệt' ? `<button type="button" onclick="window.app.deleteTopupHistory('${escapeHtml(t.id)}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-950 text-xs text-rose-300">Xóa</button>` : ''}
+            </div>
           </div>
         `;
       }).join('');
@@ -1199,11 +1491,7 @@
         return;
       }
       list.innerHTML = topupsList.map((t) => {
-        const badge = t.status === 'Đã duyệt'
-          ? 'bg-emerald-500/20 text-emerald-300'
-          : t.status === 'Từ chối'
-            ? 'bg-rose-500/20 text-rose-300'
-            : 'bg-amber-500/20 text-amber-300';
+        const badge = t.status === 'Đã duyệt' ? 'bg-emerald-500/20 text-emerald-300' : t.status === 'Từ chối' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300';
         return `
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div class="space-y-0.5">
@@ -1217,7 +1505,7 @@
               ${t.status === 'Chờ duyệt' ? `
                 <button type="button" onclick="window.app.approveTopup('${escapeHtml(t.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold transition">Duyệt thẻ (+tiền)</button>
                 <button type="button" onclick="window.app.rejectTopup('${escapeHtml(t.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 text-rose-200 text-xs font-bold transition">Từ chối</button>
-              ` : ''}
+              ` : `<button type="button" onclick="window.app.deleteTopupHistory('${escapeHtml(t.id)}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950 text-xs text-rose-300">Xóa</button>`}
             </div>
           </div>
         `;
@@ -1264,12 +1552,8 @@
       const t = topupsList.find((x) => x.id === id);
       if (!t || t.status !== 'Chờ duyệt') return;
       try {
-        if (cloudEnabled && currentAuthUser) {
-          await updateDoc(publicDoc('topups', id), { status: 'Từ chối' });
-        } else {
-          t.status = 'Từ chối';
-          writeLocal(KEYS.topups, topupsList);
-        }
+        if (cloudEnabled && currentAuthUser) await updateDoc(publicDoc('topups', id), { status: 'Từ chối' });
+        else { t.status = 'Từ chối'; writeLocal(KEYS.topups, topupsList); }
         await pushNotif(t.customer, 'Thẻ bị từ chối', `Thẻ ${t.provider} (${t.serial}) không hợp lệ hoặc đã sử dụng.`);
         showToast('Đã từ chối thẻ', `Thẻ ${id} đã chuyển sang Từ chối.`, 'info');
         renderAdminTopups();
@@ -1320,22 +1604,11 @@
     function openBuyModal(id) {
       unlockAudio();
       const s = getSession();
-      if (!s) {
-        showToast('Cần đăng nhập', 'Vui lòng đăng nhập hoặc đăng ký để đặt mua.', 'warn');
-        openAuthModal('login');
-        return;
-      }
-      if (s.role === 'admin') {
-        showToast('Tài khoản quản trị', 'Vui lòng dùng tài khoản khách để đặt mua.', 'info');
-        return;
-      }
+      if (!s) { showToast('Cần đăng nhập', 'Vui lòng đăng nhập hoặc đăng ký để đặt mua.', 'warn'); openAuthModal('login'); return; }
+      if (s.role === 'admin') { showToast('Tài khoản quản trị', 'Vui lòng dùng tài khoản khách để đặt mua.', 'info'); return; }
       const p = productsList.find((x) => x.id === id);
       const stock = Math.max(0, Number(p?.stock ?? 0));
-      if (!p || stock <= 0) {
-        showToast('Hết hàng', 'Sản phẩm này đã hết hàng.', 'error');
-        renderShop();
-        return;
-      }
+      if (!p || stock <= 0) { showToast('Hết hàng', 'Sản phẩm này đã hết hàng.', 'error'); renderShop(); return; }
       selectedProductId = p.id;
       document.getElementById('buy-item-preview').innerHTML = `
         <img src="${escapeHtml(p.image || PLACEHOLDER_IMG)}" onerror="this.src='${PLACEHOLDER_IMG}'" class="w-16 h-12 rounded-lg object-cover shrink-0" />
@@ -1357,10 +1630,7 @@
       const maxStock = Math.max(1, Number(p?.stock ?? 1));
       const qtyInput = document.getElementById('order-qty');
       let qty = Math.max(1, Number(qtyInput?.value || 1));
-      if (qty > maxStock) {
-        qty = maxStock;
-        if (qtyInput) qtyInput.value = String(maxStock);
-      }
+      if (qty > maxStock) { qty = maxStock; if (qtyInput) qtyInput.value = String(maxStock); }
       document.getElementById('order-total-price').textContent = fmtPrice((p?.price || 0) * qty);
     }
 
@@ -1395,21 +1665,7 @@
             const nextStock = stock - qty;
             hitZeroStock = nextStock === 0;
             tx.update(pRef, { stock: nextStock });
-
-            orderRecord = {
-              id: orderId,
-              customer: s.username,
-              productId: selectedProductId,
-              productName: data.name,
-              unitPrice: Number(data.price || 0),
-              qty,
-              price: Number(data.price || 0) * qty,
-              gameId,
-              note,
-              status: 'Chờ xử lý',
-              createdAt: Date.now(),
-              createdAtLabel: new Date().toLocaleString('vi-VN')
-            };
+            orderRecord = { id: orderId, customer: s.username, productId: selectedProductId, productName: data.name, unitPrice: Number(data.price || 0), qty, price: Number(data.price || 0) * qty, gameId, note, status: 'Chờ xử lý', createdAt: Date.now(), createdAtLabel: new Date().toLocaleString('vi-VN') };
             tx.set(publicDoc('orders', orderId), orderRecord);
           });
         } else {
@@ -1420,30 +1676,13 @@
           productsList[idx].stock = stock - qty;
           hitZeroStock = productsList[idx].stock === 0;
           writeLocal(KEYS.products, productsList);
-
-          orderRecord = {
-            id: orderId,
-            customer: s.username,
-            productId: selectedProductId,
-            productName: productsList[idx].name,
-            unitPrice: Number(productsList[idx].price || 0),
-            qty,
-            price: Number(productsList[idx].price || 0) * qty,
-            gameId,
-            note,
-            status: 'Chờ xử lý',
-            createdAt: Date.now(),
-            createdAtLabel: new Date().toLocaleString('vi-VN')
-          };
+          orderRecord = { id: orderId, customer: s.username, productId: selectedProductId, productName: productsList[idx].name, unitPrice: Number(productsList[idx].price || 0), qty, price: Number(productsList[idx].price || 0) * qty, gameId, note, status: 'Chờ xử lý', createdAt: Date.now(), createdAtLabel: new Date().toLocaleString('vi-VN') };
           ordersList.unshift(orderRecord);
           writeLocal(KEYS.orders, ordersList);
         }
 
         await pushNotif(OWNER_USER, `Đơn mới ${orderRecord.id}`, `${s.username} đặt ${qty}x "${orderRecord.productName}" (${fmtPrice(orderRecord.price)})`);
-        if (hitZeroStock) {
-          await pushNotif(OWNER_USER, `Hết hàng: ${orderRecord.productName}`, 'Sản phẩm vừa chạm 0 tồn kho.');
-          showToast('Đã hết hàng', `"${orderRecord.productName}" hiện đã hết hàng.`, 'warn');
-        }
+        if (hitZeroStock) await pushNotif(OWNER_USER, `Hết hàng: ${orderRecord.productName}`, 'Sản phẩm vừa chạm 0 tồn kho.');
 
         closeModal('buy-modal');
         e.target.reset();
@@ -1470,18 +1709,19 @@
         return;
       }
       list.innerHTML = mine.map((o) => {
-        const badge = o.status === 'Hoàn tất'
-          ? 'bg-emerald-500/20 text-emerald-300'
-          : o.status === 'Đã hủy' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300';
+        const badge = o.status === 'Hoàn tất' ? 'bg-emerald-500/20 text-emerald-300' : o.status === 'Đã hủy' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300';
         return `
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div class="font-bold text-sm text-slate-100">${escapeHtml(o.productName)} <span class="text-indigo-300">x${o.qty || 1}</span> <span class="text-slate-500 font-mono font-normal">&bull; ${escapeHtml(o.id)}</span></div>
               <div class="text-xs text-slate-400 mt-1">Nhận: ${escapeHtml(o.gameId)} &bull; ${escapeHtml(o.createdAtLabel || '')}</div>
             </div>
-            <div class="text-right">
-              <div class="font-bold text-emerald-400 text-sm">${fmtPrice(o.price)}</div>
-              <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${badge}">${escapeHtml(o.status)}</span>
+            <div class="flex items-center gap-2">
+              <div class="text-right mr-1">
+                <div class="font-bold text-emerald-400 text-sm">${fmtPrice(o.price)}</div>
+                <span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${badge}">${escapeHtml(o.status)}</span>
+              </div>
+              ${o.status !== 'Chờ xử lý' ? `<button type="button" onclick="window.app.deleteOrderHistory('${escapeHtml(o.id)}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950 text-xs text-rose-300">Xóa</button>` : ''}
             </div>
           </div>
         `;
@@ -1500,9 +1740,7 @@
         return;
       }
       list.innerHTML = ordersList.map((o) => {
-        const badge = o.status === 'Hoàn tất'
-          ? 'bg-emerald-500/20 text-emerald-300'
-          : o.status === 'Đã hủy' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300';
+        const badge = o.status === 'Hoàn tất' ? 'bg-emerald-500/20 text-emerald-300' : o.status === 'Đã hủy' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300';
         return `
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -1516,7 +1754,7 @@
               ${o.status === 'Chờ xử lý' ? `
                 <button type="button" onclick="window.app.completeOrder('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold transition">Hoàn tất</button>
                 <button type="button" onclick="window.app.cancelOrder('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 text-rose-200 text-xs font-bold transition">Hủy đơn</button>
-              ` : ''}
+              ` : `<button type="button" onclick="window.app.deleteOrderHistory('${escapeHtml(o.id)}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950 text-xs text-rose-300">Xóa</button>`}
             </div>
           </div>
         `;
@@ -1528,14 +1766,9 @@
       unlockAudio();
       const order = ordersList.find((o) => o.id === id);
       if (!order) return;
-
       try {
-        if (cloudEnabled && currentAuthUser) {
-          await updateDoc(publicDoc('orders', id), { status: 'Hoàn tất' });
-        } else {
-          order.status = 'Hoàn tất';
-          writeLocal(KEYS.orders, ordersList);
-        }
+        if (cloudEnabled && currentAuthUser) await updateDoc(publicDoc('orders', id), { status: 'Hoàn tất' });
+        else { order.status = 'Hoàn tất'; writeLocal(KEYS.orders, ordersList); }
         await pushNotif(order.customer, 'Đơn hàng đã hoàn tất!', `Đơn ${id} (${order.productName} x${order.qty || 1}) đã hoàn tất.`);
         playTing();
         showToast('Đã hoàn tất đơn', `Đã báo "Ting" cho ${order.customer}.`, 'success');
@@ -1552,7 +1785,6 @@
       const order = ordersList.find((o) => o.id === id);
       if (!order || order.status !== 'Chờ xử lý') return;
       const qty = Math.max(1, Number(order.qty || 1));
-
       try {
         if (cloudEnabled && currentAuthUser) {
           await runTransaction(db, async (tx) => {
@@ -1560,18 +1792,13 @@
             const pRef = publicDoc('products', order.productId);
             const pSnap = await tx.get(pRef);
             tx.update(oRef, { status: 'Đã hủy' });
-            if (pSnap.exists()) {
-              tx.update(pRef, { stock: Math.max(0, Number(pSnap.data().stock ?? 0)) + qty });
-            }
+            if (pSnap.exists()) tx.update(pRef, { stock: Math.max(0, Number(pSnap.data().stock ?? 0)) + qty });
           });
         } else {
           order.status = 'Đã hủy';
           writeLocal(KEYS.orders, ordersList);
           const p = productsList.find((x) => x.id === order.productId);
-          if (p) {
-            p.stock = Math.max(0, Number(p.stock ?? 0)) + qty;
-            writeLocal(KEYS.products, productsList);
-          }
+          if (p) { p.stock = Math.max(0, Number(p.stock ?? 0)) + qty; writeLocal(KEYS.products, productsList); }
         }
         showToast('Đã hủy đơn', `Đã hoàn lại ${qty} sản phẩm vào kho.`, 'info');
         renderShop();
@@ -1610,12 +1837,8 @@
           });
         }
         const item = { id: 'P' + Date.now(), name, category, price, stock, desc, image, createdAt: Date.now() };
-        if (cloudEnabled && currentAuthUser) {
-          await setDoc(publicDoc('products', item.id), item);
-        } else {
-          productsList.unshift(item);
-          writeLocal(KEYS.products, productsList);
-        }
+        if (cloudEnabled && currentAuthUser) await setDoc(publicDoc('products', item.id), item);
+        else { productsList.unshift(item); writeLocal(KEYS.products, productsList); }
         e.target.reset();
         document.getElementById('p-stock').value = '5';
         showToast('Đã đăng bán', `"${name}" (còn ${stock}) đã lên kệ.`, 'success');
@@ -1634,24 +1857,16 @@
       const p = productsList.find((x) => x.id === id);
       if (!p) return;
       const nextStock = Math.max(0, Number(p.stock ?? 0) + delta);
-      if (cloudEnabled && currentAuthUser) {
-        await updateDoc(publicDoc('products', id), { stock: nextStock });
-      } else {
-        p.stock = nextStock;
-        writeLocal(KEYS.products, productsList);
-      }
+      if (cloudEnabled && currentAuthUser) await updateDoc(publicDoc('products', id), { stock: nextStock });
+      else { p.stock = nextStock; writeLocal(KEYS.products, productsList); }
       renderShop();
       renderAdminProducts();
     }
 
     async function deleteProduct(id) {
       if (getSession()?.role !== 'admin') return;
-      if (cloudEnabled && currentAuthUser) {
-        await deleteDoc(publicDoc('products', id));
-      } else {
-        productsList = productsList.filter((p) => p.id !== id);
-        writeLocal(KEYS.products, productsList);
-      }
+      if (cloudEnabled && currentAuthUser) await deleteDoc(publicDoc('products', id));
+      else { productsList = productsList.filter((p) => p.id !== id); writeLocal(KEYS.products, productsList); }
       renderShop();
       renderAdminProducts();
       showToast('Đã xóa', 'Đã gỡ sản phẩm khỏi cửa hàng.', 'info');
@@ -1703,12 +1918,8 @@
           changed = true;
           playTing();
           showToast(n.title, n.msg, 'success');
-          if (cloudEnabled && currentAuthUser) {
-            updateDoc(publicDoc('notifications', n.id), { read: true }).catch(() => {});
-          }
-          if (s.role === 'customer' && currentView !== 'orders') {
-            document.getElementById('customer-badge')?.classList.remove('hidden');
-          }
+          if (cloudEnabled && currentAuthUser) updateDoc(publicDoc('notifications', n.id), { read: true }).catch(() => {});
+          if (s.role === 'customer' && currentView !== 'orders') document.getElementById('customer-badge')?.classList.remove('hidden');
         }
       });
       if (changed) writeLocal(KEYS.notifications, notificationsList);
@@ -1797,7 +2008,7 @@
       topupsList = Array.isArray(data.topups) ? data.topups : [];
       notificationsList = Array.isArray(data.notifications) ? data.notifications : [];
       const customers = Array.isArray(data.users) ? data.users.filter((u) => u?.username && u.username !== OWNER_USER) : [];
-      usersList = [{ username: OWNER_USER, password: OWNER_PASS, role: 'admin', balance: 0 }, ...customers];
+      usersList = [{ username: OWNER_USER, password: OWNER_PASS, role: 'admin', balance: 0, email: '', phone: '' }, ...customers];
       writeLocal(KEYS.products, productsList);
       writeLocal(KEYS.orders, ordersList);
       writeLocal(KEYS.topups, topupsList);
@@ -1857,9 +2068,15 @@
       handlePlaceOrder,
       completeOrder,
       cancelOrder,
+      deleteOrderHistory,
+      clearFinishedOrders,
       handleSubmitTopup,
       approveTopup,
       rejectTopup,
+      deleteTopupHistory,
+      clearFinishedTopups,
+      handleUpdateProfile,
+      handleChangePassword,
       handleAddProduct,
       adjustStock,
       deleteProduct,
