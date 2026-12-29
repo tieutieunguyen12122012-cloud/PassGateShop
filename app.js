@@ -136,7 +136,7 @@ function setSession(s) {
 
 function getUserRecord(username) {
   const u = String(username || '').trim().toLowerCase();
-  return usersList.find((x) => String(x.username || '').toLowerCase() === u) || null;
+  return usersList.find((x) => String(x.username || x.id || '').toLowerCase() === u) || null;
 }
 
 function getUserBalance(username) {
@@ -416,6 +416,7 @@ function startCloudListeners() {
     writeLocal(KEYS.users, usersList);
     updateBalanceUI();
     renderAccountProfile();
+    renderAdminUsers();
     updateDbCounts();
   }));
 }
@@ -452,7 +453,7 @@ function switchView(view) {
 
 function switchAdminTab(tab) {
   currentAdminTab = tab;
-  for (const t of ['orders', 'topups', 'products', 'db']) {
+  for (const t of ['orders', 'topups', 'products', 'users', 'db']) {
     document.getElementById(`admin-panel-${t}`)?.classList.toggle('hidden', t !== tab);
     const btn = document.getElementById(`admin-tab-${t}`);
     if (btn) {
@@ -833,28 +834,6 @@ async function seedDemoData() {
   showToast('Đã nạp dữ liệu mẫu', '', 'success');
 }
 
-function updateBalanceUI() {
-  const s = getSession();
-  const bal = s && s.role === 'customer' ? getUserBalance(s.username) : 0;
-  const formatted = fmtPrice(bal);
-
-  const topupBal = document.getElementById('topup-balance-display');
-  if (topupBal) topupBal.textContent = formatted;
-
-  const accBal = document.getElementById('acc-balance');
-  if (accBal) accBal.textContent = formatted;
-
-  const headerBal = document.getElementById('header-balance-display');
-  if (headerBal) {
-    if (s && s.role === 'customer') {
-      headerBal.textContent = formatted;
-      headerBal.classList.remove('hidden');
-    } else {
-      headerBal.classList.add('hidden');
-    }
-  }
-}
-
 function openBuyModal(id) {
   unlockAudio();
   const s = getSession();
@@ -1061,6 +1040,7 @@ async function cancelOrder(id) {
   updateBalanceUI();
   renderOrders();
   renderAdminOrders();
+  renderAdminUsers();
   renderShop();
   updateBadges();
   showToast('Đã hủy đơn', `Đã hoàn ${qty} kho và ${fmtPrice(refund)} cho ${order.customer}.`, 'info');
@@ -1135,7 +1115,7 @@ async function approveTopup(id) {
     if (!u) { u = { username: t.username, password: '', role: 'customer', balance: 0, email: '', phone: '' }; usersList.push(u); }
     u.balance = Math.max(0, Number(u.balance || 0)) + amt;
     writeLocal(KEYS.users, usersList);
-    renderTopups(); renderAdminTopups(); updateBalanceUI(); updateBadges();
+    renderTopups(); renderAdminTopups(); renderAdminUsers(); updateBalanceUI(); updateBadges();
   }
   playTing();
   showToast('Đã duyệt thẻ', `Cộng ${fmtPrice(amt)} cho ${t.username}`, 'success');
@@ -1307,6 +1287,90 @@ function renderAdminTopups() {
   `).join('');
 }
 
+function renderAdminUsers() {
+  const wrap = document.getElementById('admin-users-list');
+  if (!wrap) return;
+  const q = (document.getElementById('admin-user-search')?.value || '').trim().toLowerCase();
+
+  const merged = new Map();
+  for (const u of usersList) {
+    const uname = String(u.username || u.id || '').trim();
+    if (!uname) continue;
+    merged.set(uname.toLowerCase(), {
+      username: uname,
+      role: u.role || 'customer',
+      balance: Math.max(0, Number(u.balance || 0)),
+      email: u.email || '',
+      phone: u.phone || ''
+    });
+  }
+
+  const list = [...merged.values()].filter((u) =>
+    !q ||
+    u.username.toLowerCase().includes(q) ||
+    u.email.toLowerCase().includes(q) ||
+    u.phone.toLowerCase().includes(q)
+  );
+
+  if (!list.length) {
+    wrap.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 bg-slate-900 border border-slate-800 rounded-2xl">Chưa có tài khoản nào.</div>`;
+    return;
+  }
+
+  wrap.innerHTML = list.map((u) => `
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-sm truncate">${escapeHtml(u.username)}</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.role === 'admin' ? 'bg-amber-500/20 text-amber-300' : 'bg-indigo-500/20 text-indigo-300'}">${escapeHtml(u.role)}</span>
+        </div>
+        <div class="text-xs text-slate-400 mt-0.5 truncate">${escapeHtml(u.email || 'Chưa có email')} &bull; ${escapeHtml(u.phone || 'Chưa có SĐT')}</div>
+        <div class="text-sm font-extrabold text-emerald-400 mt-1">${fmtPrice(u.balance)}</div>
+      </div>
+      <button type="button" onclick="window.app.openBalanceModal('${escapeHtml(u.username)}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold shrink-0">Sửa số dư</button>
+    </div>
+  `).join('');
+}
+
+function openBalanceModal(username) {
+  if (getSession()?.role !== 'admin') return;
+  const u = getUserRecord(username);
+  document.getElementById('bal-target-user').value = username;
+  document.getElementById('bal-target-label').textContent = `${username} (hiện tại: ${fmtPrice(u?.balance || 0)})`;
+  document.getElementById('bal-delta-input').value = '';
+  openModal('balance-modal');
+}
+
+async function handleAdjustBalance(e) {
+  e.preventDefault();
+  if (getSession()?.role !== 'admin') return;
+  const username = document.getElementById('bal-target-user').value.trim();
+  const delta = Number(document.getElementById('bal-delta-input').value || 0);
+  if (!username || !Number.isFinite(delta) || delta === 0) return;
+
+  let nextBal = 0;
+  if (cloudEnabled && currentAuthUser) {
+    const uRef = publicDoc('users', username.toLowerCase());
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(uRef);
+      const cur = snap.exists() ? Math.max(0, Number(snap.data().balance || 0)) : getUserBalance(username);
+      nextBal = Math.max(0, cur + delta);
+      tx.set(uRef, { username, role: snap.exists() ? (snap.data().role || 'customer') : 'customer', balance: nextBal }, { merge: true });
+    });
+  } else {
+    let u = getUserRecord(username);
+    if (!u) { u = { username, password: '', role: 'customer', balance: 0, email: '', phone: '' }; usersList.push(u); }
+    nextBal = Math.max(0, Number(u.balance || 0) + delta);
+    u.balance = nextBal;
+    writeLocal(KEYS.users, usersList);
+  }
+
+  closeModal('balance-modal');
+  renderAdminUsers();
+  updateBalanceUI();
+  showToast('Đã cập nhật số dư', `${username}: ${fmtPrice(nextBal)}`, 'success');
+}
+
 function saveFirebaseConfigOverride() {
   const raw = document.getElementById('firebase-config-input').value.trim();
   const parsed = JSON.parse(raw);
@@ -1420,6 +1484,7 @@ function renderAll() {
   renderAccountHistory();
   renderAdminOrders();
   renderAdminTopups();
+  renderAdminUsers();
   updateBadges();
   updateDbCounts();
   updateSoundIcon();
@@ -1431,10 +1496,10 @@ window.app = {
   toggleSound, selectGame, handleAddGame, deleteGame, handleAddProduct, deleteProduct,
   seedDemoData, openBuyModal, updateOrderTotal, handlePlaceOrder, completeOrder,
   cancelOrder, clearFinishedOrders, handleSubmitTopup, approveTopup, rejectTopup,
-  clearFinishedTopups, handleUpdateProfile, handleChangePassword, closeModal,
-  saveFirebaseConfigOverride, clearFirebaseConfigOverride, migrateLegacyStorage,
-  exportBackupJson, copyBackupJson, openPasteJsonModal, copyPasteJsonTextarea,
-  applyPastedJson, importBackupJson, renderShop
+  clearFinishedTopups, handleUpdateProfile, handleChangePassword, renderAdminUsers,
+  openBalanceModal, handleAdjustBalance, closeModal, saveFirebaseConfigOverride,
+  clearFirebaseConfigOverride, migrateLegacyStorage, exportBackupJson, copyBackupJson,
+  openPasteJsonModal, copyPasteJsonTextarea, applyPastedJson, importBackupJson, renderShop
 };
 
 initDatabase();
