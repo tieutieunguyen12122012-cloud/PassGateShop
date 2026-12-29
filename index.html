@@ -63,6 +63,9 @@
         <button type="button" onclick="window.app.switchView('shop')" id="nav-shop" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition">
           Cửa hàng
         </button>
+        <button type="button" onclick="window.app.switchView('topup')" id="nav-topup" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-emerald-300 hover:bg-slate-800 transition">
+          Nạp thẻ
+        </button>
         <button type="button" onclick="window.app.switchView('orders')" id="nav-orders" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 relative transition">
           Đơn đã đặt
           <span id="customer-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-[10px] font-bold flex items-center justify-center text-white">!</span>
@@ -129,6 +132,67 @@
       <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
     </section>
 
+    <!-- TOP-UP (NẠP THẺ) VIEW -->
+    <section id="view-topup" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold">Nạp thẻ cào / Thẻ game</h2>
+          <p class="text-slate-400 text-xs sm:text-sm mt-0.5">
+            Gửi thông tin thẻ để admin kiểm tra. Sau khi admin duyệt (Done), số dư mới được cộng vào tài khoản.
+          </p>
+        </div>
+        <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl px-4 py-2.5 text-right">
+          <div class="text-[11px] text-slate-400">Số dư hiện tại</div>
+          <div id="topup-balance-display" class="text-lg font-extrabold text-emerald-400">0đ</div>
+        </div>
+      </div>
+
+      <form onsubmit="window.app.handleSubmitTopup(event)" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Loại thẻ *</label>
+            <select id="topup-provider" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+              <option value="Viettel">Viettel</option>
+              <option value="Mobifone">Mobifone</option>
+              <option value="Vinaphone">Vinaphone</option>
+              <option value="Zing">Zing</option>
+              <option value="Garena">Garena</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Mệnh giá *</label>
+            <select id="topup-amount" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+              <option value="10000">10.000đ</option>
+              <option value="20000" selected>20.000đ</option>
+              <option value="50000">50.000đ</option>
+              <option value="100000">100.000đ</option>
+              <option value="200000">200.000đ</option>
+              <option value="500000">500.000đ</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Số seri thẻ *</label>
+            <input id="topup-serial" required type="text" placeholder="Nhập số seri" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Mã thẻ (PIN) *</label>
+            <input id="topup-pin" required type="text" placeholder="Nhập mã thẻ" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-indigo-500" />
+          </div>
+        </div>
+        <button id="btn-submit-topup" type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-sm transition">
+          Gửi thẻ chờ duyệt
+        </button>
+      </form>
+
+      <div class="space-y-3">
+        <h3 class="font-bold text-base">Lịch sử nạp thẻ của bạn</h3>
+        <div id="customer-topups-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
     <!-- CUSTOMER ORDERS VIEW -->
     <section id="view-orders" class="hidden space-y-4">
       <div>
@@ -146,10 +210,14 @@
             <i data-lucide="shield-check" class="w-6 h-6 text-amber-400"></i>
             <span>Bảng Quản Trị</span>
           </h2>
-          <p class="text-slate-400 text-xs sm:text-sm mt-0.5">Quản lý đơn hàng, sản phẩm và cơ sở dữ liệu.</p>
+          <p class="text-slate-400 text-xs sm:text-sm mt-0.5">Quản lý đơn hàng, nạp thẻ, sản phẩm và cơ sở dữ liệu.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" onclick="window.app.switchAdminTab('orders')" id="admin-tab-orders" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white">Đơn hàng</button>
+          <button type="button" onclick="window.app.switchAdminTab('topups')" id="admin-tab-topups" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 relative">
+            Nạp thẻ
+            <span id="admin-topup-badge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-emerald-500 text-[10px] font-bold text-slate-950">0</span>
+          </button>
           <button type="button" onclick="window.app.switchAdminTab('products')" id="admin-tab-products" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Sản phẩm</button>
           <button type="button" onclick="window.app.switchAdminTab('db')" id="admin-tab-db" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">Cơ sở dữ liệu</button>
         </div>
@@ -172,6 +240,11 @@
           </div>
         </div>
         <div id="admin-orders-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Admin Tab: Top-ups -->
+      <div id="admin-panel-topups" class="hidden space-y-3">
+        <div id="admin-topups-list" class="space-y-3"></div>
       </div>
 
       <!-- Admin Tab: Products -->
@@ -303,7 +376,6 @@
     </section>
   </main>
 
-  <!-- Footer (Zero credential leakage) -->
   <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
     PassGate Shop &bull; Cửa hàng Item Game
   </footer>
@@ -371,7 +443,7 @@
     </div>
   </div>
 
-  <!-- PASTE JSON FALLBACK MODAL (Android-friendly) -->
+  <!-- PASTE JSON FALLBACK MODAL -->
   <div id="paste-json-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 relative shadow-2xl">
       <button type="button" onclick="window.app.closeModal('paste-json-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
@@ -383,7 +455,7 @@
           Dùng khi bộ chọn tệp trên Android không hiển thị file. Dán nội dung JSON rồi bấm Khôi phục.
         </p>
       </div>
-      <textarea id="paste-json-textarea" rows="9" placeholder='{"version":3,"products":[],"orders":[],"users":[],"notifications":[]}' class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-indigo-500"></textarea>
+      <textarea id="paste-json-textarea" rows="9" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-indigo-500"></textarea>
       <div class="flex flex-wrap justify-end gap-2">
         <button type="button" onclick="window.app.copyPasteJsonTextarea()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold">
           Sao chép nội dung
@@ -396,9 +468,6 @@
   </div>
 
   <script type="module">
-    // =========================================================================
-    // DEFAULT_FIREBASE_CONFIG (Đặt cố định tại đây để cập nhật code không mất)
-    // =========================================================================
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: 'AIzaSyCwMb_xJnFr3j59UxzkrLJ1dHlbZ3fseAQ',
       authDomain: 'pass-gate-a19f2.firebaseapp.com',
@@ -421,11 +490,11 @@
       runTransaction
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    // ====== STORAGE KEYS ======
     const KEYS = {
       users: 'pg_shop_users_v3',
       products: 'pg_shop_products_v3',
       orders: 'pg_shop_orders_v3',
+      topups: 'pg_shop_topups_v3',
       notifications: 'pg_shop_notifications_v3',
       session: 'pg_shop_session_v3',
       dbConfig: 'pg_shop_db_config_v3',
@@ -439,13 +508,11 @@
       notifications: ['pg_shop_notifs_v3', 'pg_shop_notifs_v2', 'pg_shop_notifs_v1', 'passgate_notifications']
     };
 
-    // Silent background Admin credentials (never exposed in UI)
     const OWNER_USER = 'admin';
     const OWNER_PASS = 'hoicc';
     const PLACEHOLDER_IMG = 'https://placehold.co/600x450/0f172a/818cf8?text=Game+Item';
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'passgate-shop';
 
-    // ====== STATE ======
     const memStore = {};
     let cloudEnabled = false;
     let db = null;
@@ -456,6 +523,7 @@
     let usersList = [];
     let productsList = [];
     let ordersList = [];
+    let topupsList = [];
     let notificationsList = [];
 
     let authMode = 'login';
@@ -463,9 +531,9 @@
     let selectedProductId = null;
     let isSubmittingProduct = false;
     let isSubmittingOrder = false;
+    let isSubmittingTopup = false;
     let soundMuted = false;
 
-    // ====== SAFE STORAGE ======
     function readLocal(key, fallback) {
       try {
         const raw = window.localStorage.getItem(key);
@@ -494,7 +562,6 @@
         .replace(/'/g, '&#039;');
     }
 
-    // ====== TWO-WAY WEB AUDIO API "TING" ======
     let audioCtx = null;
     function unlockAudio() {
       if (soundMuted) return;
@@ -502,9 +569,7 @@
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
         if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       } catch (e) {}
     }
 
@@ -517,23 +582,18 @@
         const osc1 = audioCtx.createOscillator();
         const osc2 = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-
         osc1.type = 'sine';
         osc1.frequency.setValueAtTime(1174.66, now);
         osc1.frequency.exponentialRampToValueAtTime(1760, now + 0.09);
-
         osc2.type = 'triangle';
         osc2.frequency.setValueAtTime(2349.32, now);
         osc2.frequency.exponentialRampToValueAtTime(3520, now + 0.07);
-
         gain.gain.setValueAtTime(0.001, now);
         gain.gain.exponentialRampToValueAtTime(0.24, now + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.62);
-
         osc1.connect(gain);
         osc2.connect(gain);
         gain.connect(audioCtx.destination);
-
         osc1.start(now);
         osc2.start(now);
         osc1.stop(now + 0.65);
@@ -563,7 +623,6 @@
     window.addEventListener('pointerdown', unlockAudio, { once: true });
     window.addEventListener('keydown', unlockAudio, { once: true });
 
-    // ====== TOAST ======
     function showToast(title, msg, type = 'info') {
       try {
         const box = document.getElementById('toast-container');
@@ -586,7 +645,6 @@
       } catch (e) {}
     }
 
-    // ====== FIREBASE CONFIG & STATUS BANNER ======
     function resolveFirebaseConfig() {
       const override = readLocal(KEYS.dbConfig, null);
       if (override && typeof override === 'object' && override.apiKey && override.projectId) {
@@ -594,14 +652,6 @@
       }
       if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
         return { config: DEFAULT_FIREBASE_CONFIG, source: 'default' };
-      }
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        try {
-          const parsed = JSON.parse(__firebase_config);
-          if (parsed && parsed.apiKey && parsed.projectId) {
-            return { config: parsed, source: 'env' };
-          }
-        } catch (e) {}
       }
       return { config: null, source: 'none' };
     }
@@ -674,7 +724,6 @@
       unsubscribers = [];
     }
 
-    // ====== LOCAL SEED & LEGACY MIGRATION ======
     function readLegacyArray(candidates) {
       for (const key of candidates) {
         const val = readLocal(key, null);
@@ -700,13 +749,9 @@
 
       const existingUsers = readLocal(KEYS.users, []);
       const legacyUsers = readLegacyArray(LEGACY_KEYS.users);
-      const mergedUsers = mergeById(
-        Array.isArray(existingUsers) ? existingUsers : [],
-        legacyUsers,
-        'username'
-      ).filter((u) => u && u.username && u.username !== OWNER_USER);
-
-      usersList = [{ username: OWNER_USER, password: OWNER_PASS, role: 'admin' }, ...mergedUsers];
+      const mergedUsers = mergeById(Array.isArray(existingUsers) ? existingUsers : [], legacyUsers, 'username')
+        .filter((u) => u && u.username && u.username !== OWNER_USER);
+      usersList = [{ username: OWNER_USER, password: OWNER_PASS, role: 'admin', balance: 0 }, ...mergedUsers];
       writeLocal(KEYS.users, usersList);
 
       const existingProducts = readLocal(KEYS.products, []);
@@ -719,64 +764,29 @@
       ordersList = mergeById(Array.isArray(existingOrders) ? existingOrders : [], legacyOrders, 'id');
       writeLocal(KEYS.orders, ordersList);
 
+      const existingTopups = readLocal(KEYS.topups, []);
+      topupsList = Array.isArray(existingTopups) ? existingTopups : [];
+      writeLocal(KEYS.topups, topupsList);
+
       const existingNotifs = readLocal(KEYS.notifications, []);
       const legacyNotifs = readLegacyArray(LEGACY_KEYS.notifications);
       notificationsList = mergeById(Array.isArray(existingNotifs) ? existingNotifs : [], legacyNotifs, 'id');
       writeLocal(KEYS.notifications, notificationsList);
     }
 
-    async function seedDemoData() {
-      if (getSession()?.role !== 'admin') return;
-      const sample = {
-        id: 'P-DEMO-1',
-        name: 'Stitched Scythemaster',
-        category: 'Khác',
-        price: 20000,
-        stock: 5,
-        desc: 'Vật phẩm mẫu để kiểm tra tồn kho và đặt mua.',
-        image: PLACEHOLDER_IMG,
-        createdAt: Date.now()
-      };
-      if (productsList.some((p) => p.id === sample.id)) {
-        showToast('Đã có dữ liệu mẫu', 'Sản phẩm mẫu đã tồn tại.', 'info');
-        return;
-      }
-      if (cloudEnabled && currentAuthUser) {
-        await setDoc(publicDoc('products', sample.id), sample);
-      } else {
-        productsList.unshift(sample);
-        writeLocal(KEYS.products, productsList);
-      }
-      renderShop();
-      renderAdminProducts();
-      updateDbCounts();
-      showToast('Đã nạp mẫu', 'Đã thêm Stitched Scythemaster (còn 5).', 'success');
+    function getUserBalance(username) {
+      const u = usersList.find((x) => x.username === username);
+      return Math.max(0, Number(u?.balance || 0));
     }
 
-    async function migrateLegacyStorage() {
-      if (getSession()?.role !== 'admin') return;
-      ensureLocalSeed();
-      if (cloudEnabled && currentAuthUser) {
-        for (const p of productsList) {
-          if (p?.id) await setDoc(publicDoc('products', p.id), p, { merge: true });
-        }
-        for (const o of ordersList) {
-          if (o?.id) await setDoc(publicDoc('orders', o.id), o, { merge: true });
-        }
-        for (const u of usersList) {
-          if (u?.username && u.username !== OWNER_USER) {
-            await setDoc(publicDoc('users', u.username.toLowerCase()), u, { merge: true });
-          }
-        }
+    function updateBalanceUI() {
+      const s = getSession();
+      const balEl = document.getElementById('topup-balance-display');
+      if (balEl) {
+        balEl.textContent = s && s.role === 'customer' ? fmtPrice(getUserBalance(s.username)) : '0đ';
       }
-      renderShop();
-      renderAdminOrders();
-      renderAdminProducts();
-      updateDbCounts();
-      showToast('Đã gom dữ liệu cũ', 'Đã hợp nhất dữ liệu legacy vào bộ khóa v3.', 'success');
     }
 
-    // ====== INIT FIREBASE ======
     async function initFirebase() {
       clearListeners();
       cloudEnabled = false;
@@ -787,7 +797,7 @@
       try {
         const { config, source } = resolveFirebaseConfig();
         if (!config) {
-          updateDbStatusUI(false, 'Chưa có firebaseConfig. Đang dùng LocalStorage (pg_shop_*_v3).');
+          updateDbStatusUI(false, 'Chưa có firebaseConfig. Đang dùng LocalStorage.');
           return;
         }
 
@@ -818,8 +828,7 @@
 
         unsubscribers.push(
           onSnapshot(publicCol('products'), (snap) => {
-            productsList = snap.docs
-              .map((d) => ({ id: d.id, ...d.data() }))
+            productsList = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
               .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
             writeLocal(KEYS.products, productsList);
             renderShop();
@@ -830,8 +839,7 @@
 
         unsubscribers.push(
           onSnapshot(publicCol('orders'), (snap) => {
-            ordersList = snap.docs
-              .map((d) => ({ id: d.id, ...d.data() }))
+            ordersList = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
               .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
             writeLocal(KEYS.orders, ordersList);
             updateBadges();
@@ -842,19 +850,31 @@
         );
 
         unsubscribers.push(
+          onSnapshot(publicCol('topups'), (snap) => {
+            topupsList = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+            writeLocal(KEYS.topups, topupsList);
+            updateBadges();
+            if (currentView === 'topup') renderCustomerTopups();
+            if (currentView === 'admin') renderAdminTopups();
+          }, (err) => updateDbStatusUI(false, `Lỗi topups: ${err.message}`))
+        );
+
+        unsubscribers.push(
           onSnapshot(publicCol('users'), (snap) => {
             const remote = snap.docs.map((d) => d.data()).filter((u) => u && u.username);
             const customers = remote.filter((u) => u.username !== OWNER_USER);
-            usersList = [{ username: OWNER_USER, password: OWNER_PASS, role: 'admin' }, ...customers];
+            usersList = [{ username: OWNER_USER, password: OWNER_PASS, role: 'admin', balance: 0 }, ...customers];
             writeLocal(KEYS.users, usersList);
+            updateHeader();
+            updateBalanceUI();
             updateDbCounts();
           }, (err) => updateDbStatusUI(false, `Lỗi users: ${err.message}`))
         );
 
         unsubscribers.push(
           onSnapshot(publicCol('notifications'), (snap) => {
-            notificationsList = snap.docs
-              .map((d) => ({ id: d.id, ...d.data() }))
+            notificationsList = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
               .sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
             writeLocal(KEYS.notifications, notificationsList);
             consumeNotifications();
@@ -867,39 +887,10 @@
       }
     }
 
-    async function saveFirebaseConfigOverride() {
-      if (getSession()?.role !== 'admin') return;
-      const raw = document.getElementById('firebase-config-input')?.value?.trim() || '';
-      try {
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object' || !parsed.apiKey || !parsed.projectId) {
-          throw new Error('Thiếu apiKey hoặc projectId.');
-        }
-        writeLocal(KEYS.dbConfig, parsed);
-        showToast('Đã lưu cấu hình', 'Đang kết nối lại Firebase Firestore...', 'success');
-        await initFirebase();
-      } catch (err) {
-        showToast('JSON không hợp lệ', err?.message || 'Kiểm tra lại cấu hình Firebase.', 'error');
-      }
-    }
-
-    async function clearFirebaseConfigOverride() {
-      if (getSession()?.role !== 'admin') return;
-      try { window.localStorage.removeItem(KEYS.dbConfig); } catch (e) {}
-      delete memStore[KEYS.dbConfig];
-      syncConfigTextarea();
-      showToast('Đã xóa ghi đè', 'Chuyển về DEFAULT_FIREBASE_CONFIG / dự phòng.', 'info');
-      await initFirebase();
-    }
-
-    // ====== SESSION & ROLES ======
     function getSession() {
       const s = readLocal(KEYS.session, null);
       if (!s || !s.username) return null;
-      return {
-        username: String(s.username),
-        role: s.username === OWNER_USER ? 'admin' : 'customer'
-      };
+      return { username: String(s.username), role: s.username === OWNER_USER ? 'admin' : 'customer' };
     }
 
     function openModal(id) {
@@ -943,7 +934,7 @@
           showToast('Trùng tên tài khoản', 'Vui lòng chọn tên khác.', 'error');
           return;
         }
-        const newUser = { username, password, role: 'customer', createdAt: Date.now() };
+        const newUser = { username, password, role: 'customer', balance: 0, createdAt: Date.now() };
         usersList.push(newUser);
         writeLocal(KEYS.users, usersList);
         if (cloudEnabled && currentAuthUser) {
@@ -966,6 +957,7 @@
       closeModal('auth-modal');
       e.target.reset();
       updateHeader();
+      updateBalanceUI();
       consumeNotifications();
       switchView(getSession()?.role === 'admin' ? 'admin' : 'shop');
     }
@@ -974,6 +966,7 @@
       try { window.localStorage.removeItem(KEYS.session); } catch (e) {}
       delete memStore[KEYS.session];
       updateHeader();
+      updateBalanceUI();
       switchView('shop');
       showToast('Đã đăng xuất', 'Hẹn gặp lại!', 'info');
     }
@@ -1005,7 +998,9 @@
         navAdmin.classList.add('hidden');
         navAdmin.classList.remove('flex');
         navOrders.classList.remove('hidden');
+        const bal = fmtPrice(getUserBalance(s.username));
         authArea.innerHTML = `
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-950/80 border border-emerald-500/30 text-xs font-bold text-emerald-300">${escapeHtml(bal)}</span>
           <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs sm:text-sm text-indigo-300 font-semibold">${escapeHtml(s.username)}</span>
           <button type="button" onclick="window.app.logout()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-rose-900/60 text-slate-200 transition">Thoát</button>
         `;
@@ -1016,12 +1011,19 @@
 
     function updateBadges() {
       const s = getSession();
+      const pendingOrders = ordersList.filter((o) => o.status === 'Chờ xử lý').length;
+      const pendingTopups = topupsList.filter((t) => t.status === 'Chờ duyệt').length;
       if (s?.role === 'admin') {
-        const pendingCount = ordersList.filter((o) => o.status === 'Chờ xử lý').length;
         const badge = document.getElementById('admin-badge');
+        const total = pendingOrders + pendingTopups;
         if (badge) {
-          badge.textContent = pendingCount;
-          badge.classList.toggle('hidden', pendingCount === 0);
+          badge.textContent = total;
+          badge.classList.toggle('hidden', total === 0);
+        }
+        const tBadge = document.getElementById('admin-topup-badge');
+        if (tBadge) {
+          tBadge.textContent = pendingTopups;
+          tBadge.classList.toggle('hidden', pendingTopups === 0);
         }
       }
     }
@@ -1032,16 +1034,22 @@
       if (view === 'orders' && s?.role !== 'customer') view = 'shop';
       currentView = view;
 
-      ['shop', 'orders', 'admin'].forEach((v) => {
+      ['shop', 'topup', 'orders', 'admin'].forEach((v) => {
         document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== view);
       });
 
       const navShop = document.getElementById('nav-shop');
+      const navTopup = document.getElementById('nav-topup');
       const navOrders = document.getElementById('nav-orders');
       if (navShop) {
         navShop.className = view === 'shop'
           ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition'
           : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:bg-slate-800 transition';
+      }
+      if (navTopup) {
+        navTopup.className = view === 'topup'
+          ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white transition'
+          : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-emerald-300 hover:bg-slate-800 transition';
       }
       if (navOrders) {
         navOrders.className = view === 'orders'
@@ -1050,12 +1058,17 @@
       }
 
       if (view === 'shop') renderShop();
+      if (view === 'topup') {
+        updateBalanceUI();
+        renderCustomerTopups();
+      }
       if (view === 'orders') {
         renderCustomerOrders();
         document.getElementById('customer-badge')?.classList.add('hidden');
       }
       if (view === 'admin') {
         renderAdminOrders();
+        renderAdminTopups();
         renderAdminProducts();
         syncConfigTextarea();
         updateDbCounts();
@@ -1065,15 +1078,16 @@
     }
 
     function switchAdminTab(tab) {
-      ['orders', 'products', 'db'].forEach((t) => {
+      ['orders', 'topups', 'products', 'db'].forEach((t) => {
         document.getElementById(`admin-panel-${t}`)?.classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`admin-tab-${t}`);
         if (btn) {
           btn.className = t === tab
-            ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white'
-            : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
+            ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white relative'
+            : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 relative';
         }
       });
+      if (tab === 'topups') renderAdminTopups();
       if (tab === 'db') {
         syncConfigTextarea();
         updateDbCounts();
@@ -1081,7 +1095,191 @@
       try { lucide.createIcons(); } catch (e) {}
     }
 
-    // ====== STOREFRONT ======
+    // ====== TOP-UP WORKFLOW ======
+    async function handleSubmitTopup(e) {
+      e.preventDefault();
+      if (isSubmittingTopup) return;
+      unlockAudio();
+      const s = getSession();
+      if (!s) {
+        showToast('Cần đăng nhập', 'Vui lòng đăng nhập tài khoản khách để nạp thẻ.', 'warn');
+        openAuthModal('login');
+        return;
+      }
+      if (s.role === 'admin') {
+        showToast('Tài khoản quản trị', 'Dùng tài khoản khách để gửi thẻ.', 'info');
+        return;
+      }
+
+      const provider = document.getElementById('topup-provider').value;
+      const amount = Math.max(10000, Number(document.getElementById('topup-amount').value || 0));
+      const serial = document.getElementById('topup-serial').value.trim();
+      const pin = document.getElementById('topup-pin').value.trim();
+      const btn = document.getElementById('btn-submit-topup');
+
+      isSubmittingTopup = true;
+      btn.disabled = true;
+
+      try {
+        const id = 'CARD' + Date.now().toString().slice(-6);
+        const record = {
+          id,
+          customer: s.username,
+          provider,
+          amount,
+          serial,
+          pin,
+          status: 'Chờ duyệt',
+          createdAt: Date.now(),
+          createdAtLabel: new Date().toLocaleString('vi-VN')
+        };
+
+        if (cloudEnabled && currentAuthUser) {
+          await setDoc(publicDoc('topups', id), record);
+        } else {
+          topupsList.unshift(record);
+          writeLocal(KEYS.topups, topupsList);
+        }
+
+        await pushNotif(
+          OWNER_USER,
+          `Thẻ mới ${id}`,
+          `${s.username} gửi thẻ ${provider} ${fmtPrice(amount)} (Seri: ${serial})`
+        );
+
+        e.target.reset();
+        playTing();
+        showToast('Đã gửi thẻ', 'Admin sẽ kiểm tra thẻ trước khi cộng tiền vào tài khoản.', 'success');
+        renderCustomerTopups();
+        updateBadges();
+      } catch (err) {
+        showToast('Lỗi gửi thẻ', err?.message || 'Vui lòng thử lại.', 'error');
+      } finally {
+        isSubmittingTopup = false;
+        btn.disabled = false;
+      }
+    }
+
+    function renderCustomerTopups() {
+      const s = getSession();
+      const list = document.getElementById('customer-topups-list');
+      if (!list) return;
+      if (!s || s.role !== 'customer') {
+        list.innerHTML = `<div class="text-center py-8 bg-slate-900 border border-slate-800 rounded-2xl text-slate-400 text-sm">Đăng nhập tài khoản khách để xem lịch sử nạp thẻ.</div>`;
+        return;
+      }
+      const mine = topupsList.filter((t) => t.customer === s.username);
+      if (!mine.length) {
+        list.innerHTML = `<div class="text-center py-8 bg-slate-900 border border-slate-800 rounded-2xl text-slate-400 text-sm">Chưa có thẻ nào được gửi.</div>`;
+        return;
+      }
+      list.innerHTML = mine.map((t) => {
+        const badge = t.status === 'Đã duyệt'
+          ? 'bg-emerald-500/20 text-emerald-300'
+          : t.status === 'Từ chối'
+            ? 'bg-rose-500/20 text-rose-300'
+            : 'bg-amber-500/20 text-amber-300';
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="font-bold text-sm text-slate-100">${escapeHtml(t.provider)} &bull; ${fmtPrice(t.amount)} <span class="text-slate-500 font-mono font-normal">${escapeHtml(t.id)}</span></div>
+              <div class="text-xs text-slate-400 mt-0.5">Seri: ${escapeHtml(t.serial)} &bull; ${escapeHtml(t.createdAtLabel || '')}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badge}">${escapeHtml(t.status)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminTopups() {
+      const list = document.getElementById('admin-topups-list');
+      if (!list) return;
+      if (!topupsList.length) {
+        list.innerHTML = `<div class="text-center py-10 bg-slate-900 border border-slate-800 rounded-2xl text-slate-400 text-sm">Chưa có yêu cầu nạp thẻ nào.</div>`;
+        return;
+      }
+      list.innerHTML = topupsList.map((t) => {
+        const badge = t.status === 'Đã duyệt'
+          ? 'bg-emerald-500/20 text-emerald-300'
+          : t.status === 'Từ chối'
+            ? 'bg-rose-500/20 text-rose-300'
+            : 'bg-amber-500/20 text-amber-300';
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <div class="font-bold text-sm text-slate-100">${escapeHtml(t.provider)} &bull; <span class="text-emerald-400">${fmtPrice(t.amount)}</span> <span class="text-slate-500 font-mono font-normal">${escapeHtml(t.id)}</span></div>
+              <div class="text-xs text-slate-300">Khách: <b>${escapeHtml(t.customer)}</b></div>
+              <div class="text-xs font-mono text-amber-300">Seri: ${escapeHtml(t.serial)} | Mã thẻ: ${escapeHtml(t.pin)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(t.createdAtLabel || '')}</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badge}">${escapeHtml(t.status)}</span>
+              ${t.status === 'Chờ duyệt' ? `
+                <button type="button" onclick="window.app.approveTopup('${escapeHtml(t.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold transition">Duyệt thẻ (+tiền)</button>
+                <button type="button" onclick="window.app.rejectTopup('${escapeHtml(t.id)}')" class="px-3 py-1.5 rounded-xl bg-rose-950 hover:bg-rose-900 text-rose-200 text-xs font-bold transition">Từ chối</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function approveTopup(id) {
+      if (getSession()?.role !== 'admin') return;
+      unlockAudio();
+      const t = topupsList.find((x) => x.id === id);
+      if (!t || t.status !== 'Chờ duyệt') return;
+      const amt = Math.max(0, Number(t.amount || 0));
+
+      try {
+        if (cloudEnabled && currentAuthUser) {
+          const uRef = publicDoc('users', t.customer.toLowerCase());
+          await runTransaction(db, async (tx) => {
+            const uSnap = await tx.get(uRef);
+            const curBal = uSnap.exists() ? Math.max(0, Number(uSnap.data().balance || 0)) : getUserBalance(t.customer);
+            tx.set(uRef, { username: t.customer, role: 'customer', balance: curBal + amt }, { merge: true });
+            tx.update(publicDoc('topups', id), { status: 'Đã duyệt' });
+          });
+        } else {
+          t.status = 'Đã duyệt';
+          writeLocal(KEYS.topups, topupsList);
+          const uIdx = usersList.findIndex((u) => u.username === t.customer);
+          if (uIdx !== -1) {
+            usersList[uIdx].balance = Math.max(0, Number(usersList[uIdx].balance || 0)) + amt;
+            writeLocal(KEYS.users, usersList);
+          }
+        }
+        await pushNotif(t.customer, 'Nạp thẻ thành công!', `Thẻ ${t.provider} ${fmtPrice(amt)} đã được duyệt và cộng vào tài khoản.`);
+        playTing();
+        showToast('Đã duyệt thẻ', `Đã cộng ${fmtPrice(amt)} cho ${t.customer}.`, 'success');
+        renderAdminTopups();
+        updateBadges();
+      } catch (err) {
+        showToast('Lỗi duyệt thẻ', err?.message || 'Vui lòng thử lại.', 'error');
+      }
+    }
+
+    async function rejectTopup(id) {
+      if (getSession()?.role !== 'admin') return;
+      const t = topupsList.find((x) => x.id === id);
+      if (!t || t.status !== 'Chờ duyệt') return;
+      try {
+        if (cloudEnabled && currentAuthUser) {
+          await updateDoc(publicDoc('topups', id), { status: 'Từ chối' });
+        } else {
+          t.status = 'Từ chối';
+          writeLocal(KEYS.topups, topupsList);
+        }
+        await pushNotif(t.customer, 'Thẻ bị từ chối', `Thẻ ${t.provider} (${t.serial}) không hợp lệ hoặc đã sử dụng.`);
+        showToast('Đã từ chối thẻ', `Thẻ ${id} đã chuyển sang Từ chối.`, 'info');
+        renderAdminTopups();
+        updateBadges();
+      } catch (err) {
+        showToast('Lỗi từ chối thẻ', err?.message || 'Vui lòng thử lại.', 'error');
+      }
+    }
+
+    // ====== STOREFRONT & ORDERS ======
     function renderShop() {
       const q = (document.getElementById('search-input')?.value || '').toLowerCase();
       const cat = document.getElementById('category-filter')?.value || 'all';
@@ -1092,12 +1290,10 @@
       });
       const grid = document.getElementById('product-grid');
       if (!grid) return;
-
       if (!filtered.length) {
         grid.innerHTML = `<div class="col-span-full text-center py-14 bg-slate-900/60 border border-dashed border-slate-800 rounded-2xl text-slate-400 text-sm">Hiện chưa có vật phẩm phù hợp trong cửa hàng.</div>`;
         return;
       }
-
       grid.innerHTML = filtered.map((p) => {
         const stock = Math.max(0, Number(p.stock ?? 0));
         const isOut = stock <= 0;
@@ -1105,21 +1301,15 @@
           <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col hover:border-indigo-500/40 transition">
             <div class="aspect-[4/3] bg-slate-950 overflow-hidden relative">
               <img src="${escapeHtml(p.image || PLACEHOLDER_IMG)}" onerror="this.src='${PLACEHOLDER_IMG}'" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover" />
-              <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-950/80 text-indigo-300 border border-indigo-500/20">
-                ${escapeHtml(p.category || 'Khác')}
-              </span>
-              <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isOut ? 'bg-rose-600 text-white' : 'bg-slate-950/85 text-emerald-300 border border-emerald-500/30'}">
-                ${isOut ? 'Hết hàng' : 'Còn ' + stock}
-              </span>
+              <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-950/80 text-indigo-300 border border-indigo-500/20">${escapeHtml(p.category || 'Khác')}</span>
+              <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isOut ? 'bg-rose-600 text-white' : 'bg-slate-950/85 text-emerald-300 border border-emerald-500/30'}">${isOut ? 'Hết hàng' : 'Còn ' + stock}</span>
             </div>
             <div class="p-4 flex-1 flex flex-col">
               <h3 class="font-bold text-base text-slate-100">${escapeHtml(p.name)}</h3>
               <p class="text-xs text-slate-400 mt-1 line-clamp-2 flex-1">${escapeHtml(p.desc || '')}</p>
               <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-800 gap-2">
                 <span class="font-extrabold text-emerald-400">${fmtPrice(p.price)}</span>
-                <button type="button" ${isOut ? 'disabled' : `onclick="window.app.openBuyModal('${escapeHtml(p.id)}')"`} class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${isOut ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}">
-                  ${isOut ? 'Hết hàng' : 'Mua ngay'}
-                </button>
+                <button type="button" ${isOut ? 'disabled' : `onclick="window.app.openBuyModal('${escapeHtml(p.id)}')"`} class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${isOut ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}">${isOut ? 'Hết hàng' : 'Mua ngay'}</button>
               </div>
             </div>
           </div>
@@ -1127,7 +1317,6 @@
       }).join('');
     }
 
-    // ====== BUYING & ATOMIC STOCK ======
     function openBuyModal(id) {
       unlockAudio();
       const s = getSession();
@@ -1202,9 +1391,7 @@
             if (!snap.exists()) throw new Error('Sản phẩm không tồn tại.');
             const data = snap.data();
             const stock = Math.max(0, Number(data.stock ?? 0));
-            if (stock <= 0 || qty > stock) {
-              throw new Error(`Không đủ hàng. Hiện chỉ còn ${stock}.`);
-            }
+            if (stock <= 0 || qty > stock) throw new Error(`Không đủ hàng. Hiện chỉ còn ${stock}.`);
             const nextStock = stock - qty;
             hitZeroStock = nextStock === 0;
             tx.update(pRef, { stock: nextStock });
@@ -1229,9 +1416,7 @@
           const idx = productsList.findIndex((x) => x.id === selectedProductId);
           if (idx === -1) throw new Error('Sản phẩm không tồn tại.');
           const stock = Math.max(0, Number(productsList[idx].stock ?? 0));
-          if (stock <= 0 || qty > stock) {
-            throw new Error(`Không đủ hàng. Hiện chỉ còn ${stock}.`);
-          }
+          if (stock <= 0 || qty > stock) throw new Error(`Không đủ hàng. Hiện chỉ còn ${stock}.`);
           productsList[idx].stock = stock - qty;
           hitZeroStock = productsList[idx].stock === 0;
           writeLocal(KEYS.products, productsList);
@@ -1254,18 +1439,9 @@
           writeLocal(KEYS.orders, ordersList);
         }
 
-        await pushNotif(
-          OWNER_USER,
-          `Đơn mới ${orderRecord.id}`,
-          `${s.username} đặt ${qty}x "${orderRecord.productName}" (${fmtPrice(orderRecord.price)})`
-        );
-
+        await pushNotif(OWNER_USER, `Đơn mới ${orderRecord.id}`, `${s.username} đặt ${qty}x "${orderRecord.productName}" (${fmtPrice(orderRecord.price)})`);
         if (hitZeroStock) {
-          await pushNotif(
-            OWNER_USER,
-            `Hết hàng: ${orderRecord.productName}`,
-            `Sản phẩm vừa chạm 0 tồn kho.`
-          );
+          await pushNotif(OWNER_USER, `Hết hàng: ${orderRecord.productName}`, 'Sản phẩm vừa chạm 0 tồn kho.');
           showToast('Đã hết hàng', `"${orderRecord.productName}" hiện đã hết hàng.`, 'warn');
         }
 
@@ -1284,31 +1460,23 @@
       }
     }
 
-    // ====== CUSTOMER ORDERS ======
     function renderCustomerOrders() {
       const s = getSession();
       const list = document.getElementById('customer-orders-list');
       if (!list || !s || s.role !== 'customer') return;
-
       const mine = ordersList.filter((o) => o.customer === s.username);
       if (!mine.length) {
         list.innerHTML = `<div class="text-center py-12 bg-slate-900 border border-slate-800 rounded-2xl text-slate-400 text-sm">Bạn chưa có đơn hàng nào.</div>`;
         return;
       }
-
       list.innerHTML = mine.map((o) => {
         const badge = o.status === 'Hoàn tất'
           ? 'bg-emerald-500/20 text-emerald-300'
-          : o.status === 'Đã hủy'
-            ? 'bg-rose-500/20 text-rose-300'
-            : 'bg-amber-500/20 text-amber-300';
+          : o.status === 'Đã hủy' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300';
         return `
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="font-bold text-sm text-slate-100">
-                ${escapeHtml(o.productName)} <span class="text-indigo-300">x${o.qty || 1}</span>
-                <span class="text-slate-500 font-mono font-normal">&bull; ${escapeHtml(o.id)}</span>
-              </div>
+              <div class="font-bold text-sm text-slate-100">${escapeHtml(o.productName)} <span class="text-indigo-300">x${o.qty || 1}</span> <span class="text-slate-500 font-mono font-normal">&bull; ${escapeHtml(o.id)}</span></div>
               <div class="text-xs text-slate-400 mt-1">Nhận: ${escapeHtml(o.gameId)} &bull; ${escapeHtml(o.createdAtLabel || '')}</div>
             </div>
             <div class="text-right">
@@ -1320,39 +1488,27 @@
       }).join('');
     }
 
-    // ====== ADMIN ORDERS ======
     function renderAdminOrders() {
       document.getElementById('stat-total').textContent = ordersList.length;
       document.getElementById('stat-pending').textContent = ordersList.filter((o) => o.status === 'Chờ xử lý').length;
       document.getElementById('stat-revenue').textContent = fmtPrice(
         ordersList.filter((o) => o.status === 'Hoàn tất').reduce((sum, o) => sum + Number(o.price || 0), 0)
       );
-
       const list = document.getElementById('admin-orders-list');
       if (!ordersList.length) {
         list.innerHTML = `<div class="text-center py-12 bg-slate-900 border border-slate-800 rounded-2xl text-slate-400 text-sm">Chưa có đơn hàng nào.</div>`;
         return;
       }
-
       list.innerHTML = ordersList.map((o) => {
         const badge = o.status === 'Hoàn tất'
           ? 'bg-emerald-500/20 text-emerald-300'
-          : o.status === 'Đã hủy'
-            ? 'bg-rose-500/20 text-rose-300'
-            : 'bg-amber-500/20 text-amber-300';
+          : o.status === 'Đã hủy' ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300';
         return `
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="font-bold text-sm text-slate-100">
-                ${escapeHtml(o.productName)} <span class="text-indigo-300">x${o.qty || 1}</span>
-                <span class="text-slate-500 font-mono font-normal">&bull; ${escapeHtml(o.id)}</span>
-              </div>
-              <div class="text-xs text-slate-300 mt-1">
-                Khách: <b>${escapeHtml(o.customer)}</b> &bull; ID Game: <b>${escapeHtml(o.gameId)}</b>
-              </div>
-              <div class="text-xs text-slate-400 mt-0.5">
-                ${o.note ? 'Ghi chú: ' + escapeHtml(o.note) + ' &bull; ' : ''}${escapeHtml(o.createdAtLabel || '')}
-              </div>
+              <div class="font-bold text-sm text-slate-100">${escapeHtml(o.productName)} <span class="text-indigo-300">x${o.qty || 1}</span> <span class="text-slate-500 font-mono font-normal">&bull; ${escapeHtml(o.id)}</span></div>
+              <div class="text-xs text-slate-300 mt-1">Khách: <b>${escapeHtml(o.customer)}</b> &bull; ID Game: <b>${escapeHtml(o.gameId)}</b></div>
+              <div class="text-xs text-slate-400 mt-0.5">${o.note ? 'Ghi chú: ' + escapeHtml(o.note) + ' &bull; ' : ''}${escapeHtml(o.createdAtLabel || '')}</div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-extrabold text-emerald-400 text-sm mr-1">${fmtPrice(o.price)}</span>
@@ -1377,23 +1533,16 @@
         if (cloudEnabled && currentAuthUser) {
           await updateDoc(publicDoc('orders', id), { status: 'Hoàn tất' });
         } else {
-          const idx = ordersList.findIndex((o) => o.id === id);
-          if (idx !== -1) {
-            ordersList[idx].status = 'Hoàn tất';
-            writeLocal(KEYS.orders, ordersList);
-          }
+          order.status = 'Hoàn tất';
+          writeLocal(KEYS.orders, ordersList);
         }
-        await pushNotif(
-          order.customer,
-          'Đơn hàng đã hoàn tất!',
-          `Đơn ${id} (${order.productName} x${order.qty || 1}) đã hoàn tất.`
-        );
+        await pushNotif(order.customer, 'Đơn hàng đã hoàn tất!', `Đơn ${id} (${order.productName} x${order.qty || 1}) đã hoàn tất.`);
         playTing();
         showToast('Đã hoàn tất đơn', `Đã báo "Ting" cho ${order.customer}.`, 'success');
         renderAdminOrders();
         updateBadges();
       } catch (err) {
-        showToast('Lỗi cập nhật đơn', err?.message || 'Vui lòng thử lại.', 'error');
+        showToast('Lỗi cập nhật đơn', err?.message || 'Kiểm tra quyền Firestore Rules.', 'error');
       }
     }
 
@@ -1416,14 +1565,11 @@
             }
           });
         } else {
-          const oIdx = ordersList.findIndex((o) => o.id === id);
-          if (oIdx !== -1) {
-            ordersList[oIdx].status = 'Đã hủy';
-            writeLocal(KEYS.orders, ordersList);
-          }
-          const pIdx = productsList.findIndex((p) => p.id === order.productId);
-          if (pIdx !== -1) {
-            productsList[pIdx].stock = Math.max(0, Number(productsList[pIdx].stock ?? 0)) + qty;
+          order.status = 'Đã hủy';
+          writeLocal(KEYS.orders, ordersList);
+          const p = productsList.find((x) => x.id === order.productId);
+          if (p) {
+            p.stock = Math.max(0, Number(p.stock ?? 0)) + qty;
             writeLocal(KEYS.products, productsList);
           }
         }
@@ -1437,12 +1583,10 @@
       }
     }
 
-    // ====== ADMIN PRODUCTS ======
     async function handleAddProduct(e) {
       e.preventDefault();
       if (getSession()?.role !== 'admin' || isSubmittingProduct) return;
       unlockAudio();
-
       const name = document.getElementById('p-name').value.trim();
       const category = document.getElementById('p-category').value || 'Khác';
       const price = Math.max(0, Number(document.getElementById('p-price').value || 0));
@@ -1455,7 +1599,6 @@
 
       isSubmittingProduct = true;
       btn.disabled = true;
-
       try {
         let image = urlInput || PLACEHOLDER_IMG;
         if (file) {
@@ -1467,19 +1610,12 @@
           });
         }
         const item = { id: 'P' + Date.now(), name, category, price, stock, desc, image, createdAt: Date.now() };
-
         if (cloudEnabled && currentAuthUser) {
           await setDoc(publicDoc('products', item.id), item);
         } else {
           productsList.unshift(item);
           writeLocal(KEYS.products, productsList);
         }
-
-        if (stock === 0) {
-          await pushNotif(OWNER_USER, `Hết hàng: ${name}`, 'Sản phẩm được tạo với tồn kho 0.');
-          playTing();
-        }
-
         e.target.reset();
         document.getElementById('p-stock').value = '5';
         showToast('Đã đăng bán', `"${name}" (còn ${stock}) đã lên kệ.`, 'success');
@@ -1501,15 +1637,8 @@
       if (cloudEnabled && currentAuthUser) {
         await updateDoc(publicDoc('products', id), { stock: nextStock });
       } else {
-        const idx = productsList.findIndex((x) => x.id === id);
-        if (idx !== -1) {
-          productsList[idx].stock = nextStock;
-          writeLocal(KEYS.products, productsList);
-        }
-      }
-      if (nextStock === 0) {
-        playTing();
-        showToast('Cảnh báo hết hàng', `"${p.name}" đã chạm 0 tồn kho.`, 'warn');
+        p.stock = nextStock;
+        writeLocal(KEYS.products, productsList);
       }
       renderShop();
       renderAdminProducts();
@@ -1536,16 +1665,12 @@
       }
       list.innerHTML = productsList.map((p) => {
         const stock = Math.max(0, Number(p.stock ?? 0));
-        const alertClass = stock === 0 ? 'text-rose-400 font-extrabold' : stock <= 2 ? 'text-amber-400 font-bold' : 'text-slate-300';
         return `
-          <div class="bg-slate-900 border ${stock === 0 ? 'border-rose-500/40' : 'border-slate-800'} rounded-2xl p-3 flex items-center gap-3">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center gap-3">
             <img src="${escapeHtml(p.image || PLACEHOLDER_IMG)}" onerror="this.src='${PLACEHOLDER_IMG}'" class="w-16 h-12 rounded-lg object-cover shrink-0" />
             <div class="min-w-0 flex-1">
               <div class="font-bold text-sm truncate">${escapeHtml(p.name)}</div>
-              <div class="text-xs text-emerald-400 font-bold">
-                ${fmtPrice(p.price)} &bull;
-                <span class="${alertClass}">${stock === 0 ? 'Hết hàng' : 'Còn ' + stock}</span>
-              </div>
+              <div class="text-xs text-emerald-400 font-bold">${fmtPrice(p.price)} &bull; ${stock === 0 ? 'Hết hàng' : 'Còn ' + stock}</div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" onclick="window.app.adjustStock('${escapeHtml(p.id)}', -1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-xs">-</button>
@@ -1558,7 +1683,6 @@
       try { lucide.createIcons(); } catch (e) {}
     }
 
-    // ====== NOTIFICATIONS ======
     async function pushNotif(target, title, msg) {
       const id = 'N' + Date.now() + Math.floor(Math.random() * 1000);
       const record = { id, target, title, msg, read: false, createdAt: Date.now() };
@@ -1591,23 +1715,54 @@
       updateBadges();
     }
 
-    // ====== JSON BACKUP / RESTORE (ANDROID-FRIENDLY) ======
+    async function seedDemoData() {
+      if (getSession()?.role !== 'admin') return;
+      const sample = { id: 'P-DEMO-1', name: 'Stitched Scythemaster', category: 'Khác', price: 20000, stock: 5, desc: 'Vật phẩm mẫu.', image: PLACEHOLDER_IMG, createdAt: Date.now() };
+      if (productsList.some((p) => p.id === sample.id)) return;
+      if (cloudEnabled && currentAuthUser) await setDoc(publicDoc('products', sample.id), sample);
+      else { productsList.unshift(sample); writeLocal(KEYS.products, productsList); }
+      renderShop();
+      renderAdminProducts();
+      showToast('Đã nạp mẫu', 'Đã thêm Stitched Scythemaster.', 'success');
+    }
+
+    async function migrateLegacyStorage() {
+      if (getSession()?.role !== 'admin') return;
+      ensureLocalSeed();
+      showToast('Đã gom dữ liệu cũ', 'Đã hợp nhất dữ liệu legacy.', 'success');
+    }
+
+    async function saveFirebaseConfigOverride() {
+      if (getSession()?.role !== 'admin') return;
+      const raw = document.getElementById('firebase-config-input')?.value?.trim() || '';
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) throw new Error('Thiếu apiKey hoặc projectId.');
+        writeLocal(KEYS.dbConfig, parsed);
+        await initFirebase();
+        showToast('Đã lưu cấu hình', 'Đã kết nối lại Firestore.', 'success');
+      } catch (err) {
+        showToast('JSON không hợp lệ', err?.message || 'Lỗi cấu hình.', 'error');
+      }
+    }
+
+    async function clearFirebaseConfigOverride() {
+      if (getSession()?.role !== 'admin') return;
+      try { window.localStorage.removeItem(KEYS.dbConfig); } catch (e) {}
+      delete memStore[KEYS.dbConfig];
+      syncConfigTextarea();
+      await initFirebase();
+      showToast('Đã xóa ghi đè', 'Chuyển về DEFAULT_FIREBASE_CONFIG / dự phòng.', 'info');
+    }
+
     function buildBackupPayload() {
-      return {
-        version: 3,
-        exportedAt: new Date().toISOString(),
-        users: usersList.filter((u) => u.username !== OWNER_USER),
-        products: productsList,
-        orders: ordersList,
-        notifications: notificationsList
-      };
+      return { version: 3, exportedAt: new Date().toISOString(), users: usersList.filter((u) => u.username !== OWNER_USER), products: productsList, orders: ordersList, topups: topupsList, notifications: notificationsList };
     }
 
     function copyTextFallback(text) {
       try {
         const ta = document.createElement('textarea');
         ta.value = text;
-        ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
         document.body.appendChild(ta);
@@ -1615,90 +1770,58 @@
         document.execCommand('copy');
         ta.remove();
         return true;
-      } catch (e) {
-        return false;
-      }
+      } catch (e) { return false; }
     }
 
     function copyBackupJson() {
       if (getSession()?.role !== 'admin') return;
-      const raw = JSON.stringify(buildBackupPayload(), null, 2);
-      const ok = copyTextFallback(raw);
-      showToast(
-        ok ? 'Đã sao chép JSON' : 'Không thể sao chép',
-        ok ? 'Dán trực tiếp vào mục Dán JSON trên thiết bị khác.' : 'Hãy mở Dán JSON để sao chép thủ công.',
-        ok ? 'success' : 'warn'
-      );
+      const ok = copyTextFallback(JSON.stringify(buildBackupPayload(), null, 2));
+      showToast(ok ? 'Đã sao chép JSON' : 'Lỗi sao chép', ok ? 'Sẵn sàng dán.' : 'Mở Dán JSON.', ok ? 'success' : 'warn');
     }
 
     function openPasteJsonModal() {
       if (getSession()?.role !== 'admin') return;
-      const area = document.getElementById('paste-json-textarea');
-      if (area) area.value = JSON.stringify(buildBackupPayload(), null, 2);
+      document.getElementById('paste-json-textarea').value = JSON.stringify(buildBackupPayload(), null, 2);
       openModal('paste-json-modal');
     }
 
     function copyPasteJsonTextarea() {
-      const val = document.getElementById('paste-json-textarea')?.value || '';
-      const ok = copyTextFallback(val);
-      showToast(ok ? 'Đã sao chép' : 'Lỗi sao chép', ok ? 'Nội dung JSON đã vào clipboard.' : 'Hãy bôi đen và sao chép.', ok ? 'success' : 'warn');
+      const ok = copyTextFallback(document.getElementById('paste-json-textarea')?.value || '');
+      showToast(ok ? 'Đã sao chép' : 'Lỗi sao chép', '', ok ? 'success' : 'warn');
     }
 
     async function applyBackupData(data) {
-      if (!data || typeof data !== 'object') throw new Error('Dữ liệu JSON không hợp lệ.');
-      const products = Array.isArray(data.products) ? data.products : [];
-      const orders = Array.isArray(data.orders) ? data.orders : [];
-      const notifications = Array.isArray(data.notifications) ? data.notifications : [];
-      const customers = Array.isArray(data.users)
-        ? data.users.filter((u) => u && u.username && u.username !== OWNER_USER)
-        : [];
-
-      productsList = products;
-      ordersList = orders;
-      notificationsList = notifications;
-      usersList = [{ username: OWNER_USER, password: OWNER_PASS, role: 'admin' }, ...customers];
-
+      if (!data || typeof data !== 'object') throw new Error('JSON không hợp lệ.');
+      productsList = Array.isArray(data.products) ? data.products : [];
+      ordersList = Array.isArray(data.orders) ? data.orders : [];
+      topupsList = Array.isArray(data.topups) ? data.topups : [];
+      notificationsList = Array.isArray(data.notifications) ? data.notifications : [];
+      const customers = Array.isArray(data.users) ? data.users.filter((u) => u?.username && u.username !== OWNER_USER) : [];
+      usersList = [{ username: OWNER_USER, password: OWNER_PASS, role: 'admin', balance: 0 }, ...customers];
       writeLocal(KEYS.products, productsList);
       writeLocal(KEYS.orders, ordersList);
+      writeLocal(KEYS.topups, topupsList);
       writeLocal(KEYS.notifications, notificationsList);
       writeLocal(KEYS.users, usersList);
-
-      if (cloudEnabled && currentAuthUser) {
-        for (const p of products) {
-          if (p?.id) await setDoc(publicDoc('products', p.id), p);
-        }
-        for (const o of orders) {
-          if (o?.id) await setDoc(publicDoc('orders', o.id), o);
-        }
-        for (const u of customers) {
-          if (u?.username) await setDoc(publicDoc('users', u.username.toLowerCase()), u);
-        }
-      }
-
       renderShop();
       renderAdminOrders();
+      renderAdminTopups();
       renderAdminProducts();
       updateDbCounts();
-      updateBadges();
-      showToast('Khôi phục thành công', `Đã nhập ${products.length} item và ${orders.length} đơn.`, 'success');
+      showToast('Khôi phục thành công', 'Đã nhập bản sao lưu.', 'success');
     }
 
     async function applyPastedJson() {
       if (getSession()?.role !== 'admin') return;
-      const raw = document.getElementById('paste-json-textarea')?.value?.trim() || '';
       try {
-        const parsed = JSON.parse(raw);
-        await applyBackupData(parsed);
+        await applyBackupData(JSON.parse(document.getElementById('paste-json-textarea')?.value?.trim() || ''));
         closeModal('paste-json-modal');
-      } catch (err) {
-        showToast('Lỗi JSON', err?.message || 'Kiểm tra lại nội dung dán.', 'error');
-      }
+      } catch (err) { showToast('Lỗi JSON', err?.message || 'Lỗi.', 'error'); }
     }
 
     function exportBackupJson() {
       if (getSession()?.role !== 'admin') return;
-      const payload = buildBackupPayload();
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(buildBackupPayload(), null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1707,40 +1830,16 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('Đã xuất JSON', 'Tệp sao lưu đã được tải xuống.', 'success');
     }
 
     async function importBackupJson(event) {
       if (getSession()?.role !== 'admin') return;
       const file = event.target?.files?.[0];
       if (!file) return;
-      try {
-        const text = await file.text();
-        const data = JSON.parse(text);
-        await applyBackupData(data);
-      } catch (err) {
-        showToast('Lỗi nhập tệp', err?.message || 'Tệp không hợp lệ.', 'error');
-      } finally {
-        event.target.value = '';
-      }
+      try { await applyBackupData(JSON.parse(await file.text())); }
+      catch (err) { showToast('Lỗi nhập tệp', err?.message || 'Lỗi.', 'error'); }
+      finally { event.target.value = ''; }
     }
-
-    // Cross-tab fallback sync
-    window.addEventListener('storage', () => {
-      if (cloudEnabled) return;
-      try {
-        ensureLocalSeed();
-        updateHeader();
-        consumeNotifications();
-        if (currentView === 'shop') renderShop();
-        if (currentView === 'orders') renderCustomerOrders();
-        if (currentView === 'admin') {
-          renderAdminOrders();
-          renderAdminProducts();
-          updateDbCounts();
-        }
-      } catch (e) {}
-    });
 
     window.app = {
       switchView,
@@ -1756,6 +1855,11 @@
       openBuyModal,
       updateOrderTotal,
       handlePlaceOrder,
+      completeOrder,
+      cancelOrder,
+      handleSubmitTopup,
+      approveTopup,
+      rejectTopup,
       handleAddProduct,
       adjustStock,
       deleteProduct,
@@ -1771,20 +1875,17 @@
       importBackupJson
     };
 
-    // ====== SAFE BOOTSTRAP ======
     try {
       ensureLocalSeed();
       syncConfigTextarea();
       updateHeader();
+      updateBalanceUI();
       renderShop();
+      renderCustomerTopups();
       consumeNotifications();
       initFirebase();
     } catch (err) {
       console.error('Bootstrap error:', err);
-      try {
-        updateHeader();
-        renderShop();
-      } catch (e) {}
     }
   </script>
 </body>
